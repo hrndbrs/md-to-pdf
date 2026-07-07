@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, ref } from "vue";
 
 import ExplorerSidebar from "./ExplorerSidebar.vue";
 import ReaderEmpty from "./ReaderEmpty.vue";
+import BookView from "./BookView.vue";
 import { useReaderStore } from "@/stores/reader";
 import { useSettingsStore } from "@/stores/settings";
 import { useReader } from "@/composables/useReader";
@@ -56,8 +57,12 @@ onBeforeUnmount(stopResize);
         @mousedown="startResize"
       />
       <div class="flex-1 flex flex-col overflow-hidden bg-surface-container">
+        <BookView
+          v-if="readerStore.activeFilePath"
+          :key="readerStore.activeFilePath"
+        />
         <div
-          v-if="!readerStore.activeFilePath"
+          v-else
           class="flex-1 flex items-center justify-center text-on-surface-variant text-ui-body font-ui-body"
         >
           Select a markdown file to read
