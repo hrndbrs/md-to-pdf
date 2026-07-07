@@ -4,7 +4,7 @@ const emit = defineEmits<{ "open-folder": [] }>();
 
 <template>
   <div
-    class="flex-1 flex flex-col items-center justify-center gap-4 text-on-surface-variant"
+    class="flex-1 flex flex-col items-center justify-center gap-4 text-on-surface-variant bg-surface-container"
   >
     <span class="material-symbols-outlined text-6xl! opacity-40"
       >menu_book</span

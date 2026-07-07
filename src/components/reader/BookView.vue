@@ -311,6 +311,13 @@ watch(
   },
 );
 
+watch(
+  () => settingsStore.theme,
+  () => {
+    pagination.setup();
+  },
+);
+
 watch(() => readerStore.currentPage, refreshRibbon);
 
 watch(
@@ -351,14 +358,10 @@ onBeforeUnmount(() => pagination.teardown());
       <button
         class="absolute top-0 right-8 w-8 h-10 z-10 transition-opacity"
         :class="
-          currentBlockBookmarked
-            ? 'opacity-100'
-            : 'opacity-30 hover:opacity-60'
+          currentBlockBookmarked ? 'opacity-100' : 'opacity-30 hover:opacity-60'
         "
         :title="
-          currentBlockBookmarked
-            ? 'Remove bookmark (⌘D)'
-            : 'Add bookmark (⌘D)'
+          currentBlockBookmarked ? 'Remove bookmark (⌘D)' : 'Add bookmark (⌘D)'
         "
         aria-label="Toggle bookmark"
         @click="onToggleBookmark"

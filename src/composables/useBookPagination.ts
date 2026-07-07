@@ -1,4 +1,4 @@
-import { ref, type Ref } from "vue";
+import { ref, watch, type Ref } from "vue";
 
 import {
   READER_PAGE_GAP,
@@ -15,6 +15,7 @@ import { useReaderStore } from "@/stores/reader";
 import { useSettingsStore } from "@/stores/settings";
 
 const PAGE_VERTICAL_PADDING = 48;
+const PAGE_HORIZONTAL_PADDING = 36;
 
 export function useBookPagination(iframeRef: Ref<HTMLIFrameElement | null>) {
   const readerStore = useReaderStore();
@@ -64,6 +65,7 @@ export function useBookPagination(iframeRef: Ref<HTMLIFrameElement | null>) {
       doc.head.appendChild(style);
     }
     const dark = settingsStore.theme === "dark";
+    doc.documentElement.dataset.theme = settingsStore.theme;
     style.textContent = `
       html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; }
       body.markdown-body {
@@ -74,6 +76,7 @@ export function useBookPagination(iframeRef: Ref<HTMLIFrameElement | null>) {
         box-sizing: border-box;
         height: calc(100vh - ${PAGE_VERTICAL_PADDING}px);
         margin: ${PAGE_VERTICAL_PADDING / 2}px 0;
+        padding-inline: ${PAGE_HORIZONTAL_PADDING}px;
         column-gap: ${READER_PAGE_GAP}px;
         column-fill: auto;
         font-family: Georgia, "Times New Roman", serif;
@@ -111,7 +114,7 @@ export function useBookPagination(iframeRef: Ref<HTMLIFrameElement | null>) {
       readerStore.pageCount,
     );
 
-    root.style.columnWidth = `${metrics.pageWidth}px`;
+    root.style.columnWidth = `${metrics.pageWidth - PAGE_HORIZONTAL_PADDING}px`;
     root.style.width = `${containerWidth}px`;
     stride.value = metrics.stride;
 
@@ -135,7 +138,7 @@ export function useBookPagination(iframeRef: Ref<HTMLIFrameElement | null>) {
       readerStore.visiblePages,
     );
     readerStore.setPage(clamped);
-    root.style.transform = `translateX(${-clamped * stride.value}px)`;
+    root.style.transform = `translateX(-${clamped * (stride.value - PAGE_HORIZONTAL_PADDING)}px)`;
   }
 
   function goTo(page: number): void {
@@ -157,9 +160,9 @@ export function useBookPagination(iframeRef: Ref<HTMLIFrameElement | null>) {
   function pageForBlock(blockIndex: number): number {
     const root = getBookRoot();
     if (!root) return 0;
-    const el = root.children[
-      Math.min(blockIndex, root.children.length - 1)
-    ] as HTMLElement | undefined;
+    const el = root.children[Math.min(blockIndex, root.children.length - 1)] as
+      | HTMLElement
+      | undefined;
     if (!el) return 0;
     return pageForOffsetLeft(el.offsetLeft, stride.value);
   }
