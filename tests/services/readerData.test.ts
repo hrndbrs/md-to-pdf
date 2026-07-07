@@ -15,6 +15,7 @@ describe("ReaderDataService", () => {
     get: ReturnType<typeof vi.fn>;
     set: ReturnType<typeof vi.fn>;
     save: ReturnType<typeof vi.fn>;
+    entries: ReturnType<typeof vi.fn>;
   };
 
   beforeEach(() => {
@@ -22,6 +23,7 @@ describe("ReaderDataService", () => {
       get: vi.fn().mockResolvedValue(undefined),
       set: vi.fn().mockResolvedValue(undefined),
       save: vi.fn().mockResolvedValue(undefined),
+      entries: vi.fn().mockResolvedValue([]),
     };
     vi.mocked(load).mockResolvedValue(mockStore as never);
   });
@@ -60,5 +62,30 @@ describe("ReaderDataService", () => {
     await expect(
       readerDataService.saveFileData("/notes/a.md", sample),
     ).resolves.toBeUndefined();
+  });
+
+  it("loadAllForDir returns entries under the directory prefix keyed by path", async () => {
+    const other: ReaderFileData = {
+      contentHash: "z",
+      bookmarks: [],
+      annotations: [],
+    };
+    mockStore.entries = vi.fn().mockResolvedValue([
+      ["/notes/a.md", sample],
+      ["/notes/sub/b.md", other],
+      ["/elsewhere/c.md", other],
+    ]);
+
+    const result = await readerDataService.loadAllForDir("/notes");
+
+    expect(result).toEqual({
+      "/notes/a.md": sample,
+      "/notes/sub/b.md": other,
+    });
+  });
+
+  it("loadAllForDir returns empty object when the store fails", async () => {
+    vi.mocked(load).mockRejectedValue(new Error("io"));
+    expect(await readerDataService.loadAllForDir("/notes")).toEqual({});
   });
 });

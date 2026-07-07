@@ -79,6 +79,7 @@ vi.mock("@tauri-apps/plugin-store", () => ({
     get: vi.fn().mockResolvedValue(undefined),
     set: vi.fn().mockResolvedValue(undefined),
     save: vi.fn().mockResolvedValue(undefined),
+    entries: vi.fn().mockResolvedValue([]),
   })),
 }));
 

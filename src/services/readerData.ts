@@ -27,6 +27,23 @@ export class ReaderDataService {
       // Non-fatal — reader data not persisted but the app continues
     }
   }
+
+  async loadAllForDir(
+    dirPath: string,
+  ): Promise<Record<string, ReaderFileData>> {
+    try {
+      const store = await load(STORE_FILE, { defaults: {}, autoSave: true });
+      const entries = await store.entries<ReaderFileData>();
+      const prefix = `${keyFor(dirPath).replace(/\/$/, "")}/`;
+      const out: Record<string, ReaderFileData> = {};
+      for (const [key, value] of entries) {
+        if (key.startsWith(prefix)) out[key] = value;
+      }
+      return out;
+    } catch {
+      return {};
+    }
+  }
 }
 
 export const readerDataService = new ReaderDataService();

@@ -6,6 +6,9 @@ import { useReaderStore } from "@/stores/reader";
 import { useSettingsStore } from "@/stores/settings";
 import { useBookPagination } from "@/composables/useBookPagination";
 import { useReaderKeyboard } from "@/composables/useReaderKeyboard";
+import { useBookmarks } from "@/composables/useBookmarks";
+import { snippetAt } from "@/services/anchoring";
+import { getTextContent } from "@/services/domText";
 
 const readerStore = useReaderStore();
 const settingsStore = useSettingsStore();
@@ -14,6 +17,24 @@ const iframeRef = ref<HTMLIFrameElement | null>(null);
 const hoverEdge = ref<"left" | "right" | null>(null);
 
 const pagination = useBookPagination(iframeRef);
+const { bookmarkAtBlock, toggleBookmark } = useBookmarks();
+
+const currentBlockBookmarked = ref(false);
+
+function refreshRibbon() {
+  currentBlockBookmarked.value =
+    bookmarkAtBlock(pagination.blockIndexForCurrentPage()) !== undefined;
+}
+
+async function onToggleBookmark() {
+  const root = pagination.getBookRoot();
+  if (!root) return;
+  const blockIndex = pagination.blockIndexForCurrentPage();
+  const block = root.children[blockIndex] as HTMLElement | undefined;
+  const snippet = snippetAt(block ? getTextContent(block) : "", 0, 80);
+  await toggleBookmark(blockIndex, snippet);
+  refreshRibbon();
+}
 
 const pageLabels = computed(() => {
   const labels: number[] = [];
@@ -32,6 +53,7 @@ function onSurfaceMouseMove(e: MouseEvent) {
 
 function onIframeLoad() {
   pagination.setup();
+  refreshRibbon();
   const doc = iframeRef.value?.contentDocument;
   doc?.addEventListener("keydown", handleKeydown);
 }
@@ -41,7 +63,7 @@ const { handleKeydown } = useReaderKeyboard({
   onNext: pagination.next,
   onFirst: pagination.first,
   onLast: pagination.last,
-  onToggleBookmark: () => {}, // Task 15
+  onToggleBookmark: onToggleBookmark,
   onOpenBookSearch: () => {}, // Task 17
   onOpenGlobalSearch: () => {
     readerStore.setSidebarTab("search");
@@ -53,6 +75,21 @@ watch(
   () => settingsStore.readerFontSize,
   () => {
     pagination.setup();
+  },
+);
+
+watch(() => readerStore.currentPage, refreshRibbon);
+
+watch(
+  () => readerStore.pendingJump,
+  (jump) => {
+    if (!jump) return;
+    if (jump.kind === "block") {
+      pagination.goTo(pagination.pageForBlock(jump.value));
+    } else {
+      pagination.goTo(pagination.pageForTextOffset(jump.value));
+    }
+    readerStore.clearJump();
   },
 );
 
@@ -74,6 +111,29 @@ onBeforeUnmount(() => pagination.teardown());
         title="Book View"
         @load="onIframeLoad"
       />
+
+      <button
+        class="absolute top-0 right-8 w-8 h-10 z-10 transition-opacity"
+        :class="
+          currentBlockBookmarked
+            ? 'opacity-100'
+            : 'opacity-30 hover:opacity-60'
+        "
+        :title="
+          currentBlockBookmarked
+            ? 'Remove bookmark (⌘D)'
+            : 'Add bookmark (⌘D)'
+        "
+        aria-label="Toggle bookmark"
+        @click="onToggleBookmark"
+      >
+        <svg viewBox="0 0 24 34" class="w-full h-full">
+          <path
+            d="M2 0 h20 v32 l-10 -8 -10 8 z"
+            :fill="currentBlockBookmarked ? '#e53935' : 'currentColor'"
+          />
+        </svg>
+      </button>
 
       <button
         v-show="hoverEdge === 'left' && readerStore.currentPage > 0"

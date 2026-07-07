@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import FileTreePanel from "./FileTreePanel.vue";
+import BookmarksPanel from "./BookmarksPanel.vue";
 import { useReaderStore } from "@/stores/reader";
 import type { SidebarTab } from "@/types/reader";
 
@@ -38,10 +39,7 @@ const tabs: Array<{ id: SidebarTab; icon: string; title: string }> = [
         v-else-if="readerStore.sidebarTab === 'search'"
         data-panel="search"
       />
-      <div
-        v-else-if="readerStore.sidebarTab === 'bookmarks'"
-        data-panel="bookmarks"
-      />
+      <BookmarksPanel v-else-if="readerStore.sidebarTab === 'bookmarks'" />
       <div v-else data-panel="annotations" />
     </div>
   </div>
