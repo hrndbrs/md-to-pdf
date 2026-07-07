@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import FileTreePanel from "./FileTreePanel.vue";
 import { useReaderStore } from "@/stores/reader";
 import type { SidebarTab } from "@/types/reader";
 
@@ -32,7 +33,7 @@ const tabs: Array<{ id: SidebarTab; icon: string; title: string }> = [
     </div>
 
     <div class="flex-1 overflow-y-auto">
-      <div v-if="readerStore.sidebarTab === 'files'" data-panel="files" />
+      <FileTreePanel v-if="readerStore.sidebarTab === 'files'" />
       <div
         v-else-if="readerStore.sidebarTab === 'search'"
         data-panel="search"
