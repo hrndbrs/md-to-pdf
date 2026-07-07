@@ -2,13 +2,20 @@
 import { computed, ref, watch, onBeforeUnmount } from "vue";
 
 import BookProgressBar from "./BookProgressBar.vue";
+import AnnotationPopover from "./AnnotationPopover.vue";
 import { useReaderStore } from "@/stores/reader";
 import { useSettingsStore } from "@/stores/settings";
 import { useBookPagination } from "@/composables/useBookPagination";
 import { useReaderKeyboard } from "@/composables/useReaderKeyboard";
 import { useBookmarks } from "@/composables/useBookmarks";
+import { useAnnotations } from "@/composables/useAnnotations";
 import { snippetAt } from "@/services/anchoring";
-import { getTextContent } from "@/services/domText";
+import {
+  getTextContent,
+  wrapRangeWithMark,
+  unwrapMarks,
+} from "@/services/domText";
+import { ANNOTATION_COLORS, type AnnotationColor } from "@/types/reader";
 
 const readerStore = useReaderStore();
 const settingsStore = useSettingsStore();
@@ -18,6 +25,20 @@ const hoverEdge = ref<"left" | "right" | null>(null);
 
 const pagination = useBookPagination(iframeRef);
 const { bookmarkAtBlock, toggleBookmark } = useBookmarks();
+const { createAnnotation, editAnnotation, deleteAnnotation, resolveAll } =
+  useAnnotations();
+
+interface PopoverState {
+  x: number;
+  y: number;
+  editing: boolean;
+  annotationId: string | null;
+  selStart: number;
+  selEnd: number;
+  color?: AnnotationColor;
+  note?: string;
+}
+const popover = ref<PopoverState | null>(null);
 
 const currentBlockBookmarked = ref(false);
 
@@ -51,11 +72,118 @@ function onSurfaceMouseMove(e: MouseEvent) {
   hoverEdge.value = x < 80 ? "left" : x > rect.width - 80 ? "right" : null;
 }
 
+function paintAnnotations() {
+  const root = pagination.getBookRoot();
+  if (!root) return;
+  unwrapMarks(root, "book-annotation");
+  const text = getTextContent(root);
+  const resolved = resolveAll(text);
+  for (const annotation of readerStore.annotations) {
+    const match = resolved.get(annotation.id);
+    if (!match) continue;
+    const marks = wrapRangeWithMark(
+      root,
+      match.start,
+      match.end,
+      "book-annotation",
+      {
+        annotationId: annotation.id,
+        hasNote: String(annotation.note.length > 0),
+      },
+      ANNOTATION_COLORS[annotation.color],
+    );
+    for (const mark of marks) {
+      mark.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openEditPopover(annotation.id, e as MouseEvent);
+      });
+    }
+  }
+  pagination.repaginate(); // wrapping can shift layout slightly
+}
+
+function selectionOffsets(): { start: number; end: number } | null {
+  const doc = iframeRef.value?.contentDocument;
+  const root = pagination.getBookRoot();
+  if (!doc || !root) return null;
+  const sel = doc.getSelection();
+  if (!sel || sel.isCollapsed || sel.rangeCount === 0) return null;
+  const range = sel.getRangeAt(0);
+  const pre = doc.createRange();
+  pre.selectNodeContents(root);
+  pre.setEnd(range.startContainer, range.startOffset);
+  const start = pre.toString().length;
+  const length = range.toString().length;
+  if (length === 0) return null;
+  return { start, end: start + length };
+}
+
+function onBookMouseUp(e: MouseEvent) {
+  const offsets = selectionOffsets();
+  if (!offsets) return;
+  // The iframe fills its `relative` container exactly, so its own
+  // clientX/Y already are container-relative coordinates.
+  const iframeRect = iframeRef.value!.getBoundingClientRect();
+  popover.value = {
+    x: Math.min(e.clientX, iframeRect.width - 280),
+    y: e.clientY + 12,
+    editing: false,
+    annotationId: null,
+    selStart: offsets.start,
+    selEnd: offsets.end,
+  };
+}
+
+function openEditPopover(id: string, e: MouseEvent) {
+  const annotation = readerStore.annotations.find((a) => a.id === id);
+  if (!annotation) return;
+  const iframeRect = iframeRef.value!.getBoundingClientRect();
+  popover.value = {
+    x: Math.min(e.clientX, iframeRect.width - 280),
+    y: e.clientY + 12,
+    editing: true,
+    annotationId: id,
+    selStart: 0,
+    selEnd: 0,
+    color: annotation.color,
+    note: annotation.note,
+  };
+}
+
+async function onPopoverConfirm(color: AnnotationColor, note: string) {
+  const root = pagination.getBookRoot();
+  if (!root || !popover.value) return;
+  if (popover.value.editing && popover.value.annotationId) {
+    await editAnnotation(popover.value.annotationId, { color, note });
+  } else {
+    const text = getTextContent(root);
+    await createAnnotation(
+      text,
+      popover.value.selStart,
+      popover.value.selEnd,
+      color,
+      note,
+    );
+  }
+  popover.value = null;
+  paintAnnotations();
+}
+
+async function onPopoverDelete() {
+  if (popover.value?.annotationId) {
+    await deleteAnnotation(popover.value.annotationId);
+  }
+  popover.value = null;
+  paintAnnotations();
+}
+
 function onIframeLoad() {
   pagination.setup();
   refreshRibbon();
   const doc = iframeRef.value?.contentDocument;
   doc?.addEventListener("keydown", handleKeydown);
+  doc?.addEventListener("mouseup", onBookMouseUp);
+  paintAnnotations();
 }
 
 const { handleKeydown } = useReaderKeyboard({
@@ -155,6 +283,18 @@ onBeforeUnmount(() => pagination.teardown());
       >
         <span class="material-symbols-outlined">chevron_right</span>
       </button>
+
+      <AnnotationPopover
+        v-if="popover"
+        :x="popover.x"
+        :y="popover.y"
+        :initial-color="popover.color"
+        :initial-note="popover.note"
+        :editing="popover.editing"
+        @confirm="onPopoverConfirm"
+        @delete="onPopoverDelete"
+        @close="popover = null"
+      />
     </div>
 
     <div
