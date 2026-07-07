@@ -135,7 +135,7 @@ async fn export_pdf_native(
         let r = unsafe { macos::capture(wv.inner(), &out, page_width_px, page_height_px) };
 
         #[cfg(target_os = "windows")]
-        let r = win_pdf::capture(wv.controller(), wv.environment(), &out, page_width_px, page_height_px);
+        let r = Err("Silent PDF capture is not supported on Windows yet. Use File → Export PDF (Ctrl+P) instead.".into());
 
         #[cfg(target_os = "linux")]
         let r = linux::capture(&wv.inner(), &out, page_width_px, page_height_px);
@@ -360,138 +360,6 @@ mod macos {
     pub unsafe fn ns_str(s: &str) -> *mut Object {
         let cstr = std::ffi::CString::new(s).unwrap_or_default();
         msg_send![class!(NSString), stringWithUTF8String: cstr.as_ptr()]
-    }
-}
-
-// ---------------------------------------------------------------------------
-// Windows — WebView2 ExecuteScript + PrintToPdf
-// ---------------------------------------------------------------------------
-
-#[cfg(target_os = "windows")]
-mod win_pdf {
-    use super::{parse_headings, HeadingInfo, HEADINGS_JS};
-    use std::sync::{Arc, Mutex};
-    use webview2_com::{
-        callback::{CompletedClosure, ExecuteScriptCompletedHandler, PrintToPdfCompletedHandler},
-        Microsoft::Web::WebView2::Win32::*,
-    };
-    use windows::{
-        core::Interface,
-        Win32::{
-            Foundation::HANDLE,
-            System::{
-                Com::CoWaitForMultipleHandles,
-                Threading::{CreateEventW, SetEvent},
-            },
-        },
-    };
-
-    // COWAIT_DISPATCH_CALLS | COWAIT_DISPATCH_WINDOW_MESSAGES
-    const COWAIT_FLAGS: u32 = 8 | 16;
-
-    pub fn capture(
-        controller: ICoreWebView2Controller,
-        environment: ICoreWebView2Environment,
-        output_path: &str,
-        page_width_px: f64,
-        page_height_px: f64,
-    ) -> Result<Vec<HeadingInfo>, String> {
-        let core_wv: ICoreWebView2 = unsafe { controller.CoreWebView2() }
-            .map_err(|e| e.to_string())?;
-        let wv7: ICoreWebView2_7 = core_wv.cast().map_err(|e| e.to_string())?;
-
-        // Pump COM STA until event fires
-        let wait = |h: HANDLE| -> Result<(), String> {
-            unsafe { CoWaitForMultipleHandles(COWAIT_FLAGS, 60_000, &[h]) }
-                .map(|_| ())
-                .map_err(|e| e.to_string())
-        };
-
-        // Evaluate JS synchronously
-        let eval_js = |js: &str| -> Result<String, String> {
-            let js_wide: Vec<u16> = js.encode_utf16().chain(Some(0)).collect();
-            let result = Arc::new(Mutex::new(String::new()));
-            let result2 = Arc::clone(&result);
-
-            let event = unsafe { CreateEventW(None, true, false, None) }
-                .map_err(|e| e.to_string())?;
-            let event2 = event;
-
-            let handler = ExecuteScriptCompletedHandler::create(Box::new(
-                move |_err: windows::core::Result<()>, json: String| {
-                    *result2.lock().unwrap() = json;
-                    unsafe { SetEvent(event2) }.ok();
-                    Ok(())
-                },
-            ) as CompletedClosure<_, _>);
-
-            unsafe {
-                core_wv
-                    .ExecuteScript(windows::core::PCWSTR(js_wide.as_ptr()), &handler)
-                    .map_err(|e| e.to_string())?;
-            }
-            wait(event)?;
-
-            let raw = result.lock().unwrap().clone();
-            // ExecuteScript returns JSON-encoded result; unwrap outer string quotes
-            Ok(serde_json::from_str::<String>(&raw).unwrap_or(raw))
-        };
-
-        // Collect headings
-        let headings_json = eval_js(HEADINGS_JS)?;
-        let headings = parse_headings(&headings_json);
-
-        // Configure print settings (px → inches at 96 dpi)
-        let width_in = page_width_px / 96.0;
-        let height_in = page_height_px / 96.0;
-
-        let env6: ICoreWebView2Environment6 = environment.cast().map_err(|e| e.to_string())?;
-        let print_settings: ICoreWebView2PrintSettings =
-            unsafe { env6.CreatePrintSettings() }.map_err(|e| e.to_string())?;
-
-        unsafe {
-            print_settings.SetPageWidth(width_in).ok();
-            print_settings.SetPageHeight(height_in).ok();
-            print_settings.SetMarginTop(0.0).ok();
-            print_settings.SetMarginBottom(0.0).ok();
-            print_settings.SetMarginLeft(0.0).ok();
-            print_settings.SetMarginRight(0.0).ok();
-            print_settings.SetShouldPrintHeaderAndFooter(false).ok();
-            print_settings.SetShouldPrintBackgrounds(true).ok();
-        }
-
-        // Print to PDF
-        let out_wide: Vec<u16> = output_path.encode_utf16().chain(Some(0)).collect();
-        let success = Arc::new(Mutex::new(false));
-        let success2 = Arc::clone(&success);
-
-        let event = unsafe { CreateEventW(None, true, false, None) }
-            .map_err(|e| e.to_string())?;
-        let event2 = event;
-
-        let print_handler = PrintToPdfCompletedHandler::create(Box::new(
-            move |_err: windows::core::Result<()>, is_successful: bool| {
-                *success2.lock().unwrap() = is_successful;
-                unsafe { SetEvent(event2) }.ok();
-                Ok(())
-            },
-        ) as CompletedClosure<_, _>);
-
-        unsafe {
-            wv7.PrintToPdf(
-                windows::core::PCWSTR(out_wide.as_ptr()),
-                &print_settings,
-                &print_handler,
-            )
-            .map_err(|e| e.to_string())?;
-        }
-        wait(event)?;
-
-        if !*success.lock().unwrap() {
-            return Err("WebView2 PrintToPdf failed".into());
-        }
-
-        Ok(headings)
     }
 }
 
