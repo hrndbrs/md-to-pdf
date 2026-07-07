@@ -1,7 +1,12 @@
 <script setup lang="ts">
 import { onMounted, onBeforeUnmount } from "vue";
 import { useSettingsStore } from "@/stores/settings";
-import type { Theme, PaperSize } from "@/types/settings";
+import type {
+  Theme,
+  PaperSize,
+  ExplorerPosition,
+  ReaderNavDirection,
+} from "@/types/settings";
 
 const emit = defineEmits<{ close: [] }>();
 const store = useSettingsStore();
@@ -32,6 +37,24 @@ function onVimMode(v: boolean) {
 function onFormatOnSave(v: boolean) {
   store.setFormatOnSave(v);
   store.persist();
+}
+
+function onExplorerPosition(p: ExplorerPosition) {
+  store.setExplorerPosition(p);
+  store.persist();
+}
+
+function onReaderNavDirection(d: ReaderNavDirection) {
+  store.setReaderNavDirection(d);
+  store.persist();
+}
+
+function onReaderFontSize(e: Event) {
+  const val = parseInt((e.target as HTMLInputElement).value, 10);
+  if (val >= 12 && val <= 28) {
+    store.setReaderFontSize(val);
+    store.persist();
+  }
 }
 
 function onKeyDown(e: KeyboardEvent) {
@@ -184,6 +207,74 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeyDown));
                 :class="store.formatOnSave ? 'translate-x-0' : '-translate-x-4'"
               />
             </button>
+          </div>
+        </section>
+        <!-- Reader -->
+        <section class="space-y-3">
+          <label
+            class="text-ui-label-sm font-ui-label-sm text-on-surface-variant uppercase block"
+          >
+            Reader
+          </label>
+
+          <div class="space-y-2">
+            <span class="text-ui-body font-ui-body text-on-surface block">
+              Explorer position
+            </span>
+            <div class="flex p-1 bg-surface-container-high rounded-lg gap-1">
+              <button
+                v-for="p in ['left', 'right'] as ExplorerPosition[]"
+                :key="p"
+                class="flex-1 py-1.5 rounded text-ui-body font-ui-body font-medium transition-all"
+                :class="
+                  store.explorerPosition === p
+                    ? 'bg-primary-container text-on-primary-container shadow-sm'
+                    : 'text-on-surface-variant hover:bg-surface-container-highest'
+                "
+                @click="onExplorerPosition(p)"
+              >
+                {{ p.charAt(0).toUpperCase() + p.slice(1) }}
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <span class="text-ui-body font-ui-body text-on-surface block">
+              Page navigation keys
+            </span>
+            <div class="flex p-1 bg-surface-container-high rounded-lg gap-1">
+              <button
+                v-for="d in ['standard', 'inverted'] as ReaderNavDirection[]"
+                :key="d"
+                class="flex-1 py-1.5 rounded text-ui-body font-ui-body font-medium transition-all"
+                :class="
+                  store.readerNavDirection === d
+                    ? 'bg-primary-container text-on-primary-container shadow-sm'
+                    : 'text-on-surface-variant hover:bg-surface-container-highest'
+                "
+                @click="onReaderNavDirection(d)"
+              >
+                {{ d === "standard" ? "← Prev / Next →" : "← Next / Prev →" }}
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <label
+              class="text-ui-body font-ui-body text-on-surface block"
+              for="reader-font-size"
+            >
+              Reader font size
+            </label>
+            <input
+              id="reader-font-size"
+              type="number"
+              min="12"
+              max="28"
+              :value="store.readerFontSize"
+              class="w-full h-10 px-3 bg-surface-container-low border border-outline-variant rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary font-editor-main text-editor-main text-on-surface transition-all"
+              @change="onReaderFontSize"
+            />
           </div>
         </section>
       </div>

@@ -1,5 +1,7 @@
 export type Theme = "light" | "dark";
 export type PaperSize = "A4" | "Letter";
+export type ExplorerPosition = "left" | "right";
+export type ReaderNavDirection = "standard" | "inverted";
 
 export interface AppSettings {
   theme: Theme;
@@ -7,7 +9,16 @@ export interface AppSettings {
   defaultPaperSize: PaperSize;
   vimMode: boolean;
   formatOnSave: boolean;
+  explorerPosition: ExplorerPosition;
+  readerNavDirection: ReaderNavDirection;
+  readerFontSize: number;
+  explorerWidth: number;
 }
+
+export const READER_FONT_SIZE_MIN = 12;
+export const READER_FONT_SIZE_MAX = 28;
+export const EXPLORER_WIDTH_MIN = 180;
+export const EXPLORER_WIDTH_MAX = 600;
 
 export const DEFAULT_SETTINGS: AppSettings = {
   theme: "light",
@@ -15,4 +26,8 @@ export const DEFAULT_SETTINGS: AppSettings = {
   defaultPaperSize: "A4",
   vimMode: false,
   formatOnSave: false,
+  explorerPosition: "left",
+  readerNavDirection: "standard",
+  readerFontSize: 16,
+  explorerWidth: 260,
 };

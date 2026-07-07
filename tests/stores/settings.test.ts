@@ -101,3 +101,90 @@ describe("SettingsStore", () => {
     expect(store.formatOnSave).toBe(true);
   });
 });
+
+describe("reader settings", () => {
+  beforeEach(() => {
+    setActivePinia(createPinia());
+    vi.clearAllMocks();
+  });
+
+  it("initializes reader settings with defaults", () => {
+    const store = useSettingsStore();
+    expect(store.explorerPosition).toBe("left");
+    expect(store.readerNavDirection).toBe("standard");
+    expect(store.readerFontSize).toBe(16);
+    expect(store.explorerWidth).toBe(260);
+  });
+
+  it("setters update reader settings", () => {
+    const store = useSettingsStore();
+    store.setExplorerPosition("right");
+    store.setReaderNavDirection("inverted");
+    store.setReaderFontSize(20);
+    store.setExplorerWidth(320);
+    expect(store.explorerPosition).toBe("right");
+    expect(store.readerNavDirection).toBe("inverted");
+    expect(store.readerFontSize).toBe(20);
+    expect(store.explorerWidth).toBe(320);
+  });
+
+  it("setReaderFontSize clamps to 12–28", () => {
+    const store = useSettingsStore();
+    store.setReaderFontSize(8);
+    expect(store.readerFontSize).toBe(12);
+    store.setReaderFontSize(40);
+    expect(store.readerFontSize).toBe(28);
+  });
+
+  it("setExplorerWidth clamps to 180–600", () => {
+    const store = useSettingsStore();
+    store.setExplorerWidth(50);
+    expect(store.explorerWidth).toBe(180);
+    store.setExplorerWidth(2000);
+    expect(store.explorerWidth).toBe(600);
+  });
+
+  it("loadFromPersisted applies stored reader settings", async () => {
+    const mockStore = {
+      get: vi.fn().mockImplementation(async (key: string) => {
+        if (key === "explorerPosition") return "right";
+        if (key === "readerNavDirection") return "inverted";
+        if (key === "readerFontSize") return 18;
+        if (key === "explorerWidth") return 400;
+        return null;
+      }),
+      set: vi.fn().mockResolvedValue(undefined),
+      save: vi.fn().mockResolvedValue(undefined),
+    };
+    vi.mocked(load).mockResolvedValue(mockStore as never);
+
+    const store = useSettingsStore();
+    await store.loadFromPersisted();
+
+    expect(store.explorerPosition).toBe("right");
+    expect(store.readerNavDirection).toBe("inverted");
+    expect(store.readerFontSize).toBe(18);
+    expect(store.explorerWidth).toBe(400);
+  });
+
+  it("persist writes reader settings", async () => {
+    const mockStore = {
+      get: vi.fn().mockResolvedValue(null),
+      set: vi.fn().mockResolvedValue(undefined),
+      save: vi.fn().mockResolvedValue(undefined),
+    };
+    vi.mocked(load).mockResolvedValue(mockStore as never);
+
+    const store = useSettingsStore();
+    store.setExplorerPosition("right");
+    await store.persist();
+
+    expect(mockStore.set).toHaveBeenCalledWith("explorerPosition", "right");
+    expect(mockStore.set).toHaveBeenCalledWith(
+      "readerNavDirection",
+      "standard",
+    );
+    expect(mockStore.set).toHaveBeenCalledWith("readerFontSize", 16);
+    expect(mockStore.set).toHaveBeenCalledWith("explorerWidth", 260);
+  });
+});
