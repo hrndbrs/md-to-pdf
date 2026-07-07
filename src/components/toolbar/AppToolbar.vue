@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useDocumentStore } from "@/stores/document";
 import { useSettingsStore } from "@/stores/settings";
+import { useReaderStore } from "@/stores/reader";
 
 const emit = defineEmits<{
   new: [];
@@ -9,10 +10,12 @@ const emit = defineEmits<{
   saveAs: [];
   export: [];
   settings: [];
+  "toggle-mode": [];
 }>();
 
 const docStore = useDocumentStore();
 const settingsStore = useSettingsStore();
+const readerStore = useReaderStore();
 
 function toggleTheme() {
   settingsStore.setTheme(settingsStore.theme === "light" ? "dark" : "light");
@@ -61,13 +64,26 @@ function toggleTheme() {
       <button
         class="flex items-center gap-2 px-3 h-7 bg-primary text-on-primary rounded text-ui-header font-ui-header hover:brightness-110 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
         title="Export PDF (⌘P)"
-        :disabled="!docStore.content"
+        :disabled="!docStore.content || readerStore.mode === 'reader'"
         @click="emit('export')"
       >
         <span class="material-symbols-outlined text-4!">picture_as_pdf</span>
         <span>Export PDF</span>
       </button>
       <div class="h-4 w-px bg-outline-variant" />
+      <button
+        class="toolbar-icon-btn"
+        :title="
+          readerStore.mode === 'reader'
+            ? 'Switch to editor'
+            : 'Switch to reader'
+        "
+        @click="emit('toggle-mode')"
+      >
+        <span class="material-symbols-outlined">
+          {{ readerStore.mode === "reader" ? "edit_document" : "menu_book" }}
+        </span>
+      </button>
       <button
         class="toolbar-icon-btn"
         title="Settings"

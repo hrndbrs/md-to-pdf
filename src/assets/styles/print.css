@@ -4,7 +4,8 @@
   .status-bar,
   .error-banners,
   .editor-pane,
-  .resize-handle {
+  .resize-handle,
+  .reader-pane {
     display: none !important;
   }
 

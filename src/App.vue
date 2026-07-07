@@ -8,8 +8,10 @@ import EditorPane from "@/components/editor/EditorPane.vue";
 import PreviewPane from "@/components/preview/PreviewPane.vue";
 import ExportDialog from "@/components/dialogs/ExportDialog.vue";
 import SettingsDialog from "@/components/dialogs/SettingsDialog.vue";
+import ReaderPane from "@/components/reader/ReaderPane.vue";
 import { useSettingsStore } from "@/stores/settings";
 import { usePreviewStore } from "@/stores/preview";
+import { useReaderStore } from "@/stores/reader";
 import { useDocument } from "@/composables/useDocument";
 import { useTheme } from "@/composables/useTheme";
 import { useKeyboard } from "@/composables/useKeyboard";
@@ -17,6 +19,7 @@ import { useAppErrors } from "@/composables/useAppErrors";
 
 const settingsStore = useSettingsStore();
 const previewStore = usePreviewStore();
+const readerStore = useReaderStore();
 const { addError, clearAll } = useAppErrors();
 const { openFile, newDocument, save, saveAs, openPath, canClose } =
   useDocument();
@@ -76,8 +79,12 @@ onMounted(async () => {
       @save-as="saveAs"
       @export="showExport = true"
       @settings="showSettings = true"
+      @toggle-mode="readerStore.toggleMode()"
     />
-    <div class="flex-1 flex overflow-hidden relative">
+    <div
+      v-if="readerStore.mode === 'editor'"
+      class="flex-1 flex overflow-hidden relative"
+    >
       <EditorPane
         class="flex-1 overflow-hidden"
         @cursor-change="
@@ -99,6 +106,7 @@ onMounted(async () => {
         @request-open="(path?: string) => (path ? openPath(path) : openFile())"
       />
     </div>
+    <ReaderPane v-else />
     <StatusBar
       :line="cursorLine"
       :column="cursorCol"
