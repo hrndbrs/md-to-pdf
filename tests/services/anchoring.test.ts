@@ -63,9 +63,7 @@ describe("resolveTextQuoteAnchor", () => {
     const edited = "a new paragraph first. intro. THE QUOTE HERE. outro.";
     const resolved = resolveTextQuoteAnchor(edited, anchor);
     expect(resolved).toEqual({ start: 30, end: 44 });
-    expect(edited.slice(resolved!.start, resolved!.end)).toBe(
-      "THE QUOTE HERE",
-    );
+    expect(edited.slice(resolved!.start, resolved!.end)).toBe("THE QUOTE HERE");
   });
 
   it("returns null (orphan) when the quote no longer exists", () => {

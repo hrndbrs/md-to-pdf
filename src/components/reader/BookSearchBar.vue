@@ -72,14 +72,10 @@ onBeforeUnmount(() => {
       title="Previous (⇧Enter)"
       @click="emit('prev')"
     >
-      <span class="material-symbols-outlined text-5!"
-        >keyboard_arrow_up</span
-      >
+      <span class="material-symbols-outlined text-5!">keyboard_arrow_up</span>
     </button>
     <button class="toolbar-nav-btn" title="Next (Enter)" @click="emit('next')">
-      <span class="material-symbols-outlined text-5!"
-        >keyboard_arrow_down</span
-      >
+      <span class="material-symbols-outlined text-5!">keyboard_arrow_down</span>
     </button>
     <button class="toolbar-nav-btn" title="Close (Esc)" @click="emit('close')">
       <span class="material-symbols-outlined text-5!">close</span>

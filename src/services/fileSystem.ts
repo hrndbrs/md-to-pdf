@@ -75,7 +75,11 @@ export class FileSystemService {
       return out;
     } catch (err) {
       if (err instanceof AppError) throw err;
-      throw new AppError("IO_ERROR", `Failed to read directory: ${dirPath}`, err);
+      throw new AppError(
+        "IO_ERROR",
+        `Failed to read directory: ${dirPath}`,
+        err,
+      );
     }
   }
 

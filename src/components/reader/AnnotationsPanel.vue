@@ -101,7 +101,9 @@ watch(() => readerStore.orphanedAnnotationIds, refresh);
         v-for="annotation in group.annotations"
         :key="annotation.id"
         class="group flex items-start gap-2 px-2 py-1.5 rounded hover:bg-surface-container-highest cursor-pointer"
-        @click="jumpTo(group.path, annotation, group.orphanedIds.has(annotation.id))"
+        @click="
+          jumpTo(group.path, annotation, group.orphanedIds.has(annotation.id))
+        "
       >
         <span
           class="size-3 rounded-full shrink-0 mt-1"

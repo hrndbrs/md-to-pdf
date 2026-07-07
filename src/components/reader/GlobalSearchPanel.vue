@@ -87,9 +87,7 @@ onBeforeUnmount(() => {
           <span>{{ match.snippet.slice(0, match.matchStart) }}</span
           ><span
             class="bg-tertiary-container text-on-tertiary-container rounded-sm"
-            >{{
-              match.snippet.slice(match.matchStart, match.matchEnd)
-            }}</span
+            >{{ match.snippet.slice(match.matchStart, match.matchEnd) }}</span
           ><span>{{ match.snippet.slice(match.matchEnd) }}</span>
         </button>
       </div>

@@ -26,7 +26,11 @@ async function refresh() {
   const out: FileBookmarks[] = [];
   for (const [path, data] of Object.entries(all)) {
     if (data.bookmarks.length === 0) continue;
-    out.push({ path, name: path.split("/").pop() ?? path, bookmarks: data.bookmarks });
+    out.push({
+      path,
+      name: path.split("/").pop() ?? path,
+      bookmarks: data.bookmarks,
+    });
   }
   // Active file's in-memory bookmarks are the source of truth (not yet
   // reflected in the persisted store until persistReaderData runs).

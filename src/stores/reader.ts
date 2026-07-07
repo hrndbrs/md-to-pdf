@@ -83,12 +83,7 @@ export const useReaderStore = defineStore("reader", () => {
     sidebarTab.value = tab;
   }
 
-  function openBook(
-    path: string,
-    content: string,
-    html: string,
-    hash: string,
-  ) {
+  function openBook(path: string, content: string, html: string, hash: string) {
     activeFilePath.value = path;
     activeFileContent.value = content;
     renderedHtml.value = html;
