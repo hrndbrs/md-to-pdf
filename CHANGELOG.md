@@ -1,5 +1,33 @@
 # Changelog
 
+## [0.3.0](https://github.com/hrndbrs/md-to-pdf/compare/v0.2.0...v0.3.0) (2026-07-07)
+
+### Features
+
+* **fs:** add folder dialog and recursive directory read with scoped read-dir capability ([e5a2abf](https://github.com/hrndbrs/md-to-pdf/commit/e5a2abf1598d5dbfd5e2ea981c400bf3efb217b8))
+* **reader:** add block-anchored bookmarks with ribbon toggle, panel, persistence ([373fda5](https://github.com/hrndbrs/md-to-pdf/commit/373fda5e1c14ce0223ed802a68d2ade42a7fff10))
+* **reader:** add content hashing and text-quote anchoring with orphan detection ([7892c80](https://github.com/hrndbrs/md-to-pdf/commit/7892c801307d8a4818313e9303552155a5f4d312))
+* **reader:** add cross-file inverted search index with grouped line-level results ([18c94d7](https://github.com/hrndbrs/md-to-pdf/commit/18c94d729377916d70102547aa90d2b324095a52))
+* **reader:** add cross-file search panel with indexed grouped results and jump-to-match ([366549c](https://github.com/hrndbrs/md-to-pdf/commit/366549c172eb3efde81027aa6902625524526c60))
+* **reader:** add DOM text offset mapping and highlight mark wrapping ([3270116](https://github.com/hrndbrs/md-to-pdf/commit/3270116b24257373a66a12cd60eee853a05f7e4e))
+* **reader:** add in-book search bar with match highlighting and cyclic navigation ([6509553](https://github.com/hrndbrs/md-to-pdf/commit/6509553ee345a1dafb363d9c62a95428d9b7b436))
+* **reader:** add in-book search matching and cyclic navigation ([68e48d6](https://github.com/hrndbrs/md-to-pdf/commit/68e48d63ed12931b41ca2b4807dce0b21507a6bb))
+* **reader:** add mode toggle, reader layout shell with resizable repositionable sidebar ([b301700](https://github.com/hrndbrs/md-to-pdf/commit/b301700bb426fdab68247d6c06dfb78e6417d74f))
+* **reader:** add paginated book view with spreads, keyboard nav, progress bar, edge chevrons ([2e7e6de](https://github.com/hrndbrs/md-to-pdf/commit/2e7e6deedfa563deb283a73de917e85dcfb34e3b))
+* **reader:** add pagination math service (page metrics, clamping, position preservation, nav mapping) ([e56c064](https://github.com/hrndbrs/md-to-pdf/commit/e56c064604fbba663bb13214e9ec36245300d523))
+* **reader:** add reader store for mode, tree, book, bookmarks, annotations, search state ([7ab96d7](https://github.com/hrndbrs/md-to-pdf/commit/7ab96d7bdc691c9e84e0b743f3173e4e176b8077))
+* **reader:** add reader types and file tree build/sort/filter service ([02219cc](https://github.com/hrndbrs/md-to-pdf/commit/02219cc8cf7482a7c3e5c7f4b894177034cbc70f))
+* **reader:** add text-quote anchored highlights and notes with orphan detection ([04e448d](https://github.com/hrndbrs/md-to-pdf/commit/04e448d4b7a23233f7ed6639fd76658a78f6a5b5))
+* **reader:** add useReader composable orchestrating folder open, book load, persistence ([47af65b](https://github.com/hrndbrs/md-to-pdf/commit/47af65b17142515600091cbf1036039ca834fdde))
+* **reader:** add VSCode-style file tree panel with filter and active-row highlight ([b27099e](https://github.com/hrndbrs/md-to-pdf/commit/b27099eb29f4372e67bfeb9a460cd1217fa9442f))
+* **reader:** persist bookmarks and annotations to reader-data.json ([d850ce1](https://github.com/hrndbrs/md-to-pdf/commit/d850ce105acf7b5a02b4d687fe9862e0e68d527a))
+* **settings:** add reader settings (explorer position, nav direction, font size, sidebar width) ([ee3d38e](https://github.com/hrndbrs/md-to-pdf/commit/ee3d38e3733c6b1fb5ecfd075c12b885d6a269ff))
+
+### Bug Fixes
+
+* **ci:** fix bundle identifier slash and use universal-apple-darwin target ([7567e5e](https://github.com/hrndbrs/md-to-pdf/commit/7567e5edcc32edee9789e06c14e5671445fbe44f))
+* **reader:** repaginate on theme change, add page horizontal padding ([6415e5c](https://github.com/hrndbrs/md-to-pdf/commit/6415e5c53a33d824e11a98fd57ef6cdffbbfc219))
+
 ## 0.2.0 (2026-06-20)
 
 ### Features
