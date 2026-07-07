@@ -2,6 +2,7 @@
 import FileTreePanel from "./FileTreePanel.vue";
 import BookmarksPanel from "./BookmarksPanel.vue";
 import AnnotationsPanel from "./AnnotationsPanel.vue";
+import GlobalSearchPanel from "./GlobalSearchPanel.vue";
 import { useReaderStore } from "@/stores/reader";
 import type { SidebarTab } from "@/types/reader";
 
@@ -36,10 +37,7 @@ const tabs: Array<{ id: SidebarTab; icon: string; title: string }> = [
 
     <div class="flex-1 overflow-y-auto">
       <FileTreePanel v-if="readerStore.sidebarTab === 'files'" />
-      <div
-        v-else-if="readerStore.sidebarTab === 'search'"
-        data-panel="search"
-      />
+      <GlobalSearchPanel v-else-if="readerStore.sidebarTab === 'search'" />
       <BookmarksPanel v-else-if="readerStore.sidebarTab === 'bookmarks'" />
       <AnnotationsPanel v-else />
     </div>

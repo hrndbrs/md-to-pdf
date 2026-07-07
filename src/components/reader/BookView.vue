@@ -21,7 +21,11 @@ import {
   nextMatchIndex,
   prevMatchIndex,
 } from "@/services/bookSearch";
-import { ANNOTATION_COLORS, type AnnotationColor } from "@/types/reader";
+import {
+  ANNOTATION_COLORS,
+  type AnnotationColor,
+  type JumpTarget,
+} from "@/types/reader";
 
 const readerStore = useReaderStore();
 const settingsStore = useSettingsStore();
@@ -244,6 +248,33 @@ function onSearchClose() {
   if (root) unwrapMarks(root, "book-search-match");
 }
 
+function executeJump(jump: JumpTarget) {
+  if (jump.kind === "block") {
+    pagination.goTo(pagination.pageForBlock(jump.value));
+    return;
+  }
+  const root = pagination.getBookRoot();
+  const textLength = root ? getTextContent(root).length : 0;
+  const offset =
+    jump.length === -1 ? Math.floor(jump.value * textLength) : jump.value;
+
+  if (readerStore.bookMatches.length > 0) {
+    let nearest = 0;
+    let bestDist = Infinity;
+    readerStore.bookMatches.forEach((m, i) => {
+      const d = Math.abs(m.start - offset);
+      if (d < bestDist) {
+        bestDist = d;
+        nearest = i;
+      }
+    });
+    readerStore.setActiveMatchIndex(nearest);
+    highlightActiveMatch();
+  } else {
+    pagination.goTo(pagination.pageForTextOffset(offset));
+  }
+}
+
 function onIframeLoad() {
   pagination.setup();
   refreshRibbon();
@@ -252,6 +283,10 @@ function onIframeLoad() {
   doc?.addEventListener("mouseup", onBookMouseUp);
   paintAnnotations();
   if (readerStore.bookSearchQuery) paintSearchMatches();
+  if (readerStore.pendingJump) {
+    executeJump(readerStore.pendingJump);
+    readerStore.clearJump();
+  }
 }
 
 const { handleKeydown } = useReaderKeyboard({
@@ -282,12 +317,15 @@ watch(
   () => readerStore.pendingJump,
   (jump) => {
     if (!jump) return;
-    if (jump.kind === "block") {
-      pagination.goTo(pagination.pageForBlock(jump.value));
-    } else {
-      pagination.goTo(pagination.pageForTextOffset(jump.value));
-    }
+    executeJump(jump);
     readerStore.clearJump();
+  },
+);
+
+watch(
+  () => readerStore.bookSearchQuery,
+  (q, old) => {
+    if (q !== old) paintSearchMatches();
   },
 );
 
