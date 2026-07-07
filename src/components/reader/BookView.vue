@@ -3,6 +3,7 @@ import { computed, ref, watch, onBeforeUnmount } from "vue";
 
 import BookProgressBar from "./BookProgressBar.vue";
 import AnnotationPopover from "./AnnotationPopover.vue";
+import BookSearchBar from "./BookSearchBar.vue";
 import { useReaderStore } from "@/stores/reader";
 import { useSettingsStore } from "@/stores/settings";
 import { useBookPagination } from "@/composables/useBookPagination";
@@ -15,6 +16,11 @@ import {
   wrapRangeWithMark,
   unwrapMarks,
 } from "@/services/domText";
+import {
+  findMatches,
+  nextMatchIndex,
+  prevMatchIndex,
+} from "@/services/bookSearch";
 import { ANNOTATION_COLORS, type AnnotationColor } from "@/types/reader";
 
 const readerStore = useReaderStore();
@@ -177,6 +183,67 @@ async function onPopoverDelete() {
   paintAnnotations();
 }
 
+function paintSearchMatches() {
+  const root = pagination.getBookRoot();
+  if (!root) return;
+  unwrapMarks(root, "book-search-match");
+  const text = getTextContent(root);
+  const matches = findMatches(text, readerStore.bookSearchQuery);
+  readerStore.setBookSearch(readerStore.bookSearchQuery, matches);
+  matches.forEach((match, i) => {
+    wrapRangeWithMark(root, match.start, match.end, "book-search-match", {
+      matchIndex: String(i),
+    });
+  });
+  highlightActiveMatch();
+}
+
+function highlightActiveMatch() {
+  const root = pagination.getBookRoot();
+  if (!root) return;
+  const marks = root.querySelectorAll("mark.book-search-match");
+  marks.forEach((m) => m.classList.remove("active"));
+  const index = readerStore.activeMatchIndex;
+  if (index < 0) return;
+  const active = Array.from(marks).filter(
+    (m) => (m as HTMLElement).dataset.matchIndex === String(index),
+  ) as HTMLElement[];
+  for (const m of active) m.classList.add("active");
+  const match = readerStore.bookMatches[index];
+  if (match) {
+    pagination.goTo(pagination.pageForTextOffset(match.start));
+  }
+}
+
+function onSearchQuery(query: string) {
+  readerStore.setBookSearch(query, []);
+  paintSearchMatches();
+}
+
+function onSearchNext() {
+  const next = nextMatchIndex(
+    readerStore.activeMatchIndex,
+    readerStore.bookMatches.length,
+  );
+  readerStore.setActiveMatchIndex(next);
+  highlightActiveMatch();
+}
+
+function onSearchPrev() {
+  const prev = prevMatchIndex(
+    readerStore.activeMatchIndex,
+    readerStore.bookMatches.length,
+  );
+  readerStore.setActiveMatchIndex(prev);
+  highlightActiveMatch();
+}
+
+function onSearchClose() {
+  readerStore.closeBookSearch();
+  const root = pagination.getBookRoot();
+  if (root) unwrapMarks(root, "book-search-match");
+}
+
 function onIframeLoad() {
   pagination.setup();
   refreshRibbon();
@@ -184,6 +251,7 @@ function onIframeLoad() {
   doc?.addEventListener("keydown", handleKeydown);
   doc?.addEventListener("mouseup", onBookMouseUp);
   paintAnnotations();
+  if (readerStore.bookSearchQuery) paintSearchMatches();
 }
 
 const { handleKeydown } = useReaderKeyboard({
@@ -192,11 +260,13 @@ const { handleKeydown } = useReaderKeyboard({
   onFirst: pagination.first,
   onLast: pagination.last,
   onToggleBookmark: onToggleBookmark,
-  onOpenBookSearch: () => {}, // Task 17
+  onOpenBookSearch: () => readerStore.openBookSearch(),
   onOpenGlobalSearch: () => {
     readerStore.setSidebarTab("search");
   },
-  onEscape: () => {}, // Task 17
+  onEscape: () => {
+    if (readerStore.bookSearchOpen) onSearchClose();
+  },
 });
 
 watch(
@@ -283,6 +353,17 @@ onBeforeUnmount(() => pagination.teardown());
       >
         <span class="material-symbols-outlined">chevron_right</span>
       </button>
+
+      <BookSearchBar
+        v-if="readerStore.bookSearchOpen"
+        :query="readerStore.bookSearchQuery"
+        :match-count="readerStore.bookMatches.length"
+        :active-index="readerStore.activeMatchIndex"
+        @update:query="onSearchQuery"
+        @next="onSearchNext"
+        @prev="onSearchPrev"
+        @close="onSearchClose"
+      />
 
       <AnnotationPopover
         v-if="popover"
