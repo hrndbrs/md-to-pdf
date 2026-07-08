@@ -34,7 +34,7 @@ describe("buildFileTree", () => {
     expect(tree[0].children.map((n) => n.name)).toEqual(["y.md"]);
   });
 
-  it("hides dotfiles and dot-directories", () => {
+  it("hides dotfiles and dot-directories by default", () => {
     const tree = buildFileTree([
       raw(".git", [raw("HEAD.md")]),
       raw(".hidden.md"),
@@ -43,12 +43,26 @@ describe("buildFileTree", () => {
     expect(tree.map((n) => n.name)).toEqual(["ok.md"]);
   });
 
+  it("shows dot-directories when showDotDirs is true, still pruning markdown-less ones", () => {
+    const tree = buildFileTree(
+      [
+        raw(".git", [raw("HEAD.md")]),
+        raw(".empty", [raw("config")]),
+        raw(".hidden.md"),
+        raw("ok.md"),
+      ],
+      true,
+    );
+    expect(tree.map((n) => n.name)).toEqual([".git", ".hidden.md", "ok.md"]);
+    expect(tree[0].children.map((n) => n.name)).toEqual(["HEAD.md"]);
+  });
+
   it("sorts directories first, then files, both case-insensitive alphabetical", () => {
     const tree = buildFileTree([
       raw("zebra.md"),
       raw("Apple.md"),
-      raw("beta", []),
-      raw("Alpha", []),
+      raw("beta", [raw("b.md")]),
+      raw("Alpha", [raw("a.md")]),
     ]);
     expect(tree.map((n) => n.name)).toEqual([
       "Alpha",
@@ -58,10 +72,16 @@ describe("buildFileTree", () => {
     ]);
   });
 
-  it("keeps directories with no markdown files", () => {
+  it("omits directories with no markdown files anywhere inside", () => {
     const tree = buildFileTree([raw("empty", [raw("code.js")])]);
-    expect(tree.map((n) => n.name)).toEqual(["empty"]);
-    expect(tree[0].children).toEqual([]);
+    expect(tree).toEqual([]);
+  });
+
+  it("prunes empty branches while keeping markdown siblings", () => {
+    const tree = buildFileTree([
+      raw("mixed", [raw("notes.md"), raw("assets", [raw("logo.png")])]),
+    ]);
+    expect(tree[0].children.map((n) => n.name)).toEqual(["notes.md"]);
   });
 });
 
@@ -96,7 +116,7 @@ describe("filterFileTree", () => {
 
 describe("collectDirPaths", () => {
   it("returns all directory paths recursively", () => {
-    const tree = buildFileTree([raw("a", [raw("b", [])]), raw("x.md")]);
+    const tree = buildFileTree([raw("a", [raw("b", [raw("c.md")])]), raw("x.md")]);
     expect(collectDirPaths(tree)).toEqual(["/root/a", "/root/b"]);
   });
 });

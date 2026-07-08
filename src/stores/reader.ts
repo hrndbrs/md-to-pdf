@@ -10,11 +10,13 @@ import type {
   SearchMatch,
   SidebarTab,
 } from "@/types/reader";
+import type { RawDirEntry } from "@/services/fileSystem";
 
 export const useReaderStore = defineStore("reader", () => {
   const mode = ref<ReaderMode>("editor");
   const rootDir = ref<string | null>(null);
   const tree = ref<FileTreeNode[]>([]);
+  const rawEntries = ref<RawDirEntry[]>([]);
   const expandedDirs = ref(new Set<string>());
   const treeFilter = ref("");
   const sidebarTab = ref<SidebarTab>("files");
@@ -46,8 +48,9 @@ export const useReaderStore = defineStore("reader", () => {
     mode.value = mode.value === "editor" ? "reader" : "editor";
   }
 
-  function setRoot(dir: string, nodes: FileTreeNode[]) {
+  function setRoot(dir: string, entries: RawDirEntry[], nodes: FileTreeNode[]) {
     rootDir.value = dir;
+    rawEntries.value = entries;
     tree.value = nodes;
     expandedDirs.value = new Set();
     treeFilter.value = "";
@@ -60,6 +63,10 @@ export const useReaderStore = defineStore("reader", () => {
     orphanedAnnotationIds.value = new Set();
     closeBookSearch();
     pendingJump.value = null;
+  }
+
+  function setTree(nodes: FileTreeNode[]) {
+    tree.value = nodes;
   }
 
   function toggleDir(path: string) {
@@ -167,6 +174,7 @@ export const useReaderStore = defineStore("reader", () => {
     mode,
     rootDir,
     tree,
+    rawEntries,
     expandedDirs,
     treeFilter,
     sidebarTab,
@@ -188,6 +196,7 @@ export const useReaderStore = defineStore("reader", () => {
     setMode,
     toggleMode,
     setRoot,
+    setTree,
     toggleDir,
     expandDirs,
     setTreeFilter,

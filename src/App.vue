@@ -16,6 +16,7 @@ import { useDocument } from "@/composables/useDocument";
 import { useTheme } from "@/composables/useTheme";
 import { useKeyboard } from "@/composables/useKeyboard";
 import { useAppErrors } from "@/composables/useAppErrors";
+import { useReader } from "@/composables/useReader";
 
 const settingsStore = useSettingsStore();
 const previewStore = usePreviewStore();
@@ -23,6 +24,7 @@ const readerStore = useReaderStore();
 const { addError, clearAll } = useAppErrors();
 const { openFile, newDocument, save, saveAs, openPath, canClose } =
   useDocument();
+const { openFolder, rebuildTree } = useReader();
 
 const showSettings = ref(false);
 const showExport = ref(false);
@@ -55,6 +57,11 @@ watch(
   { deep: true },
 );
 
+watch(
+  () => settingsStore.showDotDirs,
+  (value) => rebuildTree(value),
+);
+
 onMounted(async () => {
   await settingsStore.loadFromPersisted();
   const win = getCurrentWebviewWindow();
@@ -77,6 +84,7 @@ onMounted(async () => {
       @open="openFile"
       @save="save"
       @save-as="saveAs"
+      @open-folder="openFolder"
       @export="showExport = true"
       @settings="showSettings = true"
       @toggle-mode="readerStore.toggleMode()"

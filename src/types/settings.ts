@@ -13,6 +13,7 @@ export interface AppSettings {
   readerNavDirection: ReaderNavDirection;
   readerFontSize: number;
   explorerWidth: number;
+  showDotDirs: boolean;
 }
 
 export const READER_FONT_SIZE_MIN = 12;
@@ -30,4 +31,5 @@ export const DEFAULT_SETTINGS: AppSettings = {
   readerNavDirection: "standard",
   readerFontSize: 16,
   explorerWidth: 260,
+  showDotDirs: false,
 };

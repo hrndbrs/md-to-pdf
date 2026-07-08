@@ -27,6 +27,7 @@ export const useSettingsStore = defineStore("settings", () => {
   );
   const readerFontSize = ref(DEFAULT_SETTINGS.readerFontSize);
   const explorerWidth = ref(DEFAULT_SETTINGS.explorerWidth);
+  const showDotDirs = ref(DEFAULT_SETTINGS.showDotDirs);
 
   function setTheme(value: Theme) {
     theme.value = value;
@@ -61,6 +62,9 @@ export const useSettingsStore = defineStore("settings", () => {
       Math.max(EXPLORER_WIDTH_MIN, value),
     );
   }
+  function setShowDotDirs(value: boolean) {
+    showDotDirs.value = value;
+  }
 
   async function loadFromPersisted() {
     try {
@@ -77,6 +81,7 @@ export const useSettingsStore = defineStore("settings", () => {
       const rnd = await store.get<ReaderNavDirection>("readerNavDirection");
       const rfs = await store.get<number>("readerFontSize");
       const ew = await store.get<number>("explorerWidth");
+      const sdd = await store.get<boolean>("showDotDirs");
       if (t) theme.value = t;
       if (fs) editorFontSize.value = fs;
       if (ps) defaultPaperSize.value = ps;
@@ -86,6 +91,7 @@ export const useSettingsStore = defineStore("settings", () => {
       if (rnd) readerNavDirection.value = rnd;
       if (rfs) readerFontSize.value = rfs;
       if (ew) explorerWidth.value = ew;
+      if (sdd !== null && sdd !== undefined) showDotDirs.value = sdd;
     } catch {
       // First launch — no stored settings; use defaults
     }
@@ -106,6 +112,7 @@ export const useSettingsStore = defineStore("settings", () => {
       await store.set("readerNavDirection", readerNavDirection.value);
       await store.set("readerFontSize", readerFontSize.value);
       await store.set("explorerWidth", explorerWidth.value);
+      await store.set("showDotDirs", showDotDirs.value);
     } catch {
       // Non-fatal — settings not persisted but app continues
     }
@@ -121,6 +128,7 @@ export const useSettingsStore = defineStore("settings", () => {
     readerNavDirection,
     readerFontSize,
     explorerWidth,
+    showDotDirs,
     setTheme,
     setFontSize,
     setPaperSize,
@@ -130,6 +138,7 @@ export const useSettingsStore = defineStore("settings", () => {
     setReaderNavDirection,
     setReaderFontSize,
     setExplorerWidth,
+    setShowDotDirs,
     loadFromPersisted,
     persist,
   };

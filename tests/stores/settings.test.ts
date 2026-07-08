@@ -82,6 +82,17 @@ describe("SettingsStore", () => {
     expect(store.formatOnSave).toBe(true);
   });
 
+  it("initializes showDotDirs as false", () => {
+    const store = useSettingsStore();
+    expect(store.showDotDirs).toBe(false);
+  });
+
+  it("setShowDotDirs updates showDotDirs", () => {
+    const store = useSettingsStore();
+    store.setShowDotDirs(true);
+    expect(store.showDotDirs).toBe(true);
+  });
+
   it("loadFromPersisted applies stored vimMode and formatOnSave", async () => {
     const mockStore = {
       get: vi.fn().mockImplementation(async (key: string) => {
@@ -99,6 +110,56 @@ describe("SettingsStore", () => {
 
     expect(store.vimMode).toBe(true);
     expect(store.formatOnSave).toBe(true);
+  });
+
+  it("loadFromPersisted applies stored showDotDirs", async () => {
+    const mockStore = {
+      get: vi.fn().mockImplementation(async (key: string) => {
+        if (key === "showDotDirs") return true;
+        return null;
+      }),
+      set: vi.fn().mockResolvedValue(undefined),
+      save: vi.fn().mockResolvedValue(undefined),
+    };
+    vi.mocked(load).mockResolvedValue(mockStore as never);
+
+    const store = useSettingsStore();
+    await store.loadFromPersisted();
+
+    expect(store.showDotDirs).toBe(true);
+  });
+
+  it("loadFromPersisted applies stored showDotDirs false", async () => {
+    const mockStore = {
+      get: vi.fn().mockImplementation(async (key: string) => {
+        if (key === "showDotDirs") return false;
+        return null;
+      }),
+      set: vi.fn().mockResolvedValue(undefined),
+      save: vi.fn().mockResolvedValue(undefined),
+    };
+    vi.mocked(load).mockResolvedValue(mockStore as never);
+
+    const store = useSettingsStore();
+    store.setShowDotDirs(true);
+    await store.loadFromPersisted();
+
+    expect(store.showDotDirs).toBe(false);
+  });
+
+  it("persist writes showDotDirs", async () => {
+    const mockStore = {
+      get: vi.fn().mockResolvedValue(null),
+      set: vi.fn().mockResolvedValue(undefined),
+      save: vi.fn().mockResolvedValue(undefined),
+    };
+    vi.mocked(load).mockResolvedValue(mockStore as never);
+
+    const store = useSettingsStore();
+    store.setShowDotDirs(true);
+    await store.persist();
+
+    expect(mockStore.set).toHaveBeenCalledWith("showDotDirs", true);
   });
 });
 

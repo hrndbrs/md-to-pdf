@@ -3,9 +3,14 @@ import { setActivePinia, createPinia } from "pinia";
 
 import { useReaderStore } from "@/stores/reader";
 import type { FileTreeNode } from "@/types/reader";
+import type { RawDirEntry } from "@/services/fileSystem";
 
 const tree: FileTreeNode[] = [
   { name: "a.md", path: "/r/a.md", isDirectory: false, children: [] },
+];
+
+const rawEntries: RawDirEntry[] = [
+  { name: "a.md", path: "/r/a.md", isDirectory: false },
 ];
 
 describe("ReaderStore", () => {
@@ -20,14 +25,24 @@ describe("ReaderStore", () => {
     expect(store.mode).toBe("editor");
   });
 
-  it("setRoot stores the tree and resets file state", () => {
+  it("setRoot stores the tree, raw entries, and resets file state", () => {
     const store = useReaderStore();
     store.openBook("/r/a.md", "# hi", "<html></html>", "h1");
-    store.setRoot("/r", tree);
+    store.setRoot("/r", rawEntries, tree);
     expect(store.rootDir).toBe("/r");
     expect(store.tree).toEqual(tree);
+    expect(store.rawEntries).toEqual(rawEntries);
     expect(store.activeFilePath).toBeNull();
     expect(store.renderedHtml).toBe("");
+  });
+
+  it("setTree replaces the tree without touching rootDir or rawEntries", () => {
+    const store = useReaderStore();
+    store.setRoot("/r", rawEntries, tree);
+    store.setTree([]);
+    expect(store.tree).toEqual([]);
+    expect(store.rootDir).toBe("/r");
+    expect(store.rawEntries).toEqual(rawEntries);
   });
 
   it("toggleDir expands and collapses", () => {

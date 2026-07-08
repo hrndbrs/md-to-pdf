@@ -3,16 +3,21 @@ import type { RawDirEntry } from "@/services/fileSystem";
 
 const MARKDOWN_FILE_RE = /\.(md|markdown)$/i;
 
-export function buildFileTree(entries: RawDirEntry[]): FileTreeNode[] {
+export function buildFileTree(
+  entries: RawDirEntry[],
+  showDotDirs = false,
+): FileTreeNode[] {
   const nodes: FileTreeNode[] = [];
   for (const entry of entries) {
-    if (entry.name.startsWith(".")) continue;
+    if (!showDotDirs && entry.name.startsWith(".")) continue;
     if (entry.isDirectory) {
+      const children = buildFileTree(entry.children ?? [], showDotDirs);
+      if (children.length === 0) continue;
       nodes.push({
         name: entry.name,
         path: entry.path,
         isDirectory: true,
-        children: buildFileTree(entry.children ?? []),
+        children,
       });
     } else if (MARKDOWN_FILE_RE.test(entry.name)) {
       nodes.push({

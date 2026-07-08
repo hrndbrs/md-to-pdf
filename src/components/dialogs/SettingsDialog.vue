@@ -39,6 +39,11 @@ function onFormatOnSave(v: boolean) {
   store.persist();
 }
 
+function onShowDotDirs(v: boolean) {
+  store.setShowDotDirs(v);
+  store.persist();
+}
+
 function onExplorerPosition(p: ExplorerPosition) {
   store.setExplorerPosition(p);
   store.persist();
@@ -216,6 +221,26 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeyDown));
           >
             Reader
           </label>
+
+          <div class="flex items-center justify-between">
+            <span class="text-ui-body font-ui-body text-on-surface">
+              Show hidden (dot) folders
+            </span>
+            <button
+              class="relative w-10 h-6 rounded-full transition-colors focus:outline-none"
+              :class="
+                store.showDotDirs ? 'bg-primary' : 'bg-surface-container-highest'
+              "
+              :aria-pressed="store.showDotDirs"
+              aria-label="Toggle showing hidden dot folders"
+              @click="onShowDotDirs(!store.showDotDirs)"
+            >
+              <span
+                class="absolute top-1 w-4 h-4 rounded-full bg-white transition-transform shadow"
+                :class="store.showDotDirs ? 'translate-x-0' : '-translate-x-4'"
+              />
+            </button>
+          </div>
 
           <div class="space-y-2">
             <span class="text-ui-body font-ui-body text-on-surface block">

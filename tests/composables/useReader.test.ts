@@ -50,6 +50,32 @@ describe("useReader", () => {
     expect(useReaderStore().rootDir).toBeNull();
   });
 
+  it("rebuildTree recomputes the tree from cached raw entries without rescanning", async () => {
+    vi.mocked(open).mockResolvedValue("/root");
+    vi.mocked(readDir).mockImplementation(async (path: string | URL) => {
+      if (String(path) === "/root") {
+        return [
+          { name: ".git", isDirectory: true, isFile: false, isSymlink: false },
+        ] as never;
+      }
+      return [
+        { name: "HEAD.md", isDirectory: false, isFile: true, isSymlink: false },
+      ] as never;
+    });
+
+    const { openFolder, rebuildTree } = useReader();
+    await openFolder();
+
+    const store = useReaderStore();
+    expect(store.tree).toEqual([]);
+
+    const callsBeforeRebuild = vi.mocked(readDir).mock.calls.length;
+    rebuildTree(true);
+
+    expect(store.tree.map((n) => n.name)).toEqual([".git"]);
+    expect(vi.mocked(readDir).mock.calls.length).toBe(callsBeforeRebuild);
+  });
+
   it("openBookFile renders content and applies stored reader data", async () => {
     const content = "# Title\n\nBody text";
     vi.mocked(readTextFile).mockResolvedValue(content);

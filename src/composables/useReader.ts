@@ -29,14 +29,19 @@ export function useReader() {
     try {
       const normalized = dir.replace(/\\/g, "/");
       const entries = await fileSystemService.readDirRecursive(normalized);
-      const tree = buildFileTree(entries);
-      readerStore.setRoot(normalized, tree);
+      const tree = buildFileTree(entries, settingsStore.showDotDirs);
+      readerStore.setRoot(normalized, entries, tree);
       await buildSearchIndex(normalized, tree);
     } catch (err) {
       addError(
         `Failed to open folder: ${err instanceof Error ? err.message : String(err)}`,
       );
     }
+  }
+
+  function rebuildTree(showDotDirs: boolean): void {
+    if (!readerStore.rootDir) return;
+    readerStore.setTree(buildFileTree(readerStore.rawEntries, showDotDirs));
   }
 
   async function buildSearchIndex(
@@ -88,5 +93,5 @@ export function useReader() {
     });
   }
 
-  return { openFolder, openBookFile, persistReaderData };
+  return { openFolder, openBookFile, persistReaderData, rebuildTree };
 }
