@@ -8,6 +8,7 @@ const emit = defineEmits<{
   open: [];
   save: [];
   saveAs: [];
+  "open-folder": [];
   export: [];
   settings: [];
   "toggle-mode": [];
@@ -32,7 +33,7 @@ function toggleTheme() {
         MD to PDF
       </span>
       <div class="h-4 w-px bg-outline-variant" />
-      <div class="flex items-center gap-0.5">
+      <div v-if="readerStore.mode === 'editor'" class="flex items-center gap-0.5">
         <button class="toolbar-icon-btn" title="New (⌘N)" @click="emit('new')">
           <span class="material-symbols-outlined">add</span>
         </button>
@@ -56,6 +57,15 @@ function toggleTheme() {
           @click="emit('saveAs')"
         >
           <span class="material-symbols-outlined">save_as</span>
+        </button>
+      </div>
+      <div v-else class="flex items-center gap-0.5">
+        <button
+          class="toolbar-icon-btn"
+          title="Open Folder"
+          @click="emit('open-folder')"
+        >
+          <span class="material-symbols-outlined">folder_open</span>
         </button>
       </div>
     </div>
