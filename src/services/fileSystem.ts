@@ -56,31 +56,37 @@ export class FileSystemService {
   }
 
   async readDirRecursive(dirPath: string): Promise<RawDirEntry[]> {
+    let entries;
     try {
-      const entries = await readDir(dirPath);
-      const out: RawDirEntry[] = [];
-      for (const entry of entries) {
-        const childPath = (await join(dirPath, entry.name)).replace(/\\/g, "/");
-        if (entry.isDirectory) {
-          out.push({
-            name: entry.name,
-            path: childPath,
-            isDirectory: true,
-            children: await this.readDirRecursive(childPath),
-          });
-        } else {
-          out.push({ name: entry.name, path: childPath, isDirectory: false });
-        }
-      }
-      return out;
+      entries = await readDir(dirPath);
     } catch (err) {
-      if (err instanceof AppError) throw err;
       throw new AppError(
         "IO_ERROR",
         `Failed to read directory: ${dirPath}`,
         err,
       );
     }
+
+    const out: RawDirEntry[] = [];
+    for (const entry of entries) {
+      const childPath = (await join(dirPath, entry.name)).replace(/\\/g, "/");
+      if (entry.isDirectory) {
+        try {
+          out.push({
+            name: entry.name,
+            path: childPath,
+            isDirectory: true,
+            children: await this.readDirRecursive(childPath),
+          });
+        } catch {
+          // Subtree unreadable (permission denied, fs-scope restriction,
+          // broken symlink) — omit it, keep scanning siblings.
+        }
+      } else {
+        out.push({ name: entry.name, path: childPath, isDirectory: false });
+      }
+    }
+    return out;
   }
 
   resolveAssetUrl(absolutePath: string): string {

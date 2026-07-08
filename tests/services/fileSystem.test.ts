@@ -129,5 +129,33 @@ describe("FileSystemService", () => {
         code: "IO_ERROR",
       });
     });
+
+    it("readDirRecursive omits subdirectories that fail to read, keeps siblings", async () => {
+      vi.mocked(readDir).mockImplementation(async (path: string | URL) => {
+        if (String(path) === "/root") {
+          return [
+            {
+              name: "bad",
+              isDirectory: true,
+              isFile: false,
+              isSymlink: false,
+            },
+            {
+              name: "a.md",
+              isDirectory: false,
+              isFile: true,
+              isSymlink: false,
+            },
+          ] as never;
+        }
+        throw new Error("scope denied");
+      });
+
+      const entries = await svc.readDirRecursive("/root");
+
+      expect(entries).toEqual([
+        { name: "a.md", path: "/root/a.md", isDirectory: false },
+      ]);
+    });
   });
 });
