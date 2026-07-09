@@ -4,7 +4,7 @@ A local-first Markdown editor with live preview and PDF export. Runs entirely on
 
 ## Features
 
-- **Monaco Editor** — full-featured Markdown editing with syntax highlighting
+- **CodeMirror editor** — full-featured Markdown editing with syntax highlighting
 - **Live preview** — rendered HTML updates as you type
 - **WYSIWYG PDF export** — what you see in the preview is what you get in the PDF
 - **Reader mode** — open a folder of Markdown files and read them like a book with pagination, bookmarks, annotations, and search
@@ -39,10 +39,11 @@ Toggle reader mode from the toolbar icon or the View menu.
 
 1. **Open a folder** — click "Open Folder" to select a directory of Markdown files
 2. **Browse files** — use the file tree sidebar to navigate
-3. **Read** — paginated book view with keyboard navigation
-4. **Bookmark** — `Cmd+D` to bookmark the current page
-5. **Annotate** — select text to highlight and add notes
-6. **Search** — `Cmd+F` to search within the current book, `Cmd+Shift+F` to search across all files
+3. **Show in file manager** — toolbar button opens the current folder in Finder/Explorer/file manager
+4. **Read** — paginated book view with keyboard navigation
+5. **Bookmark** — `Cmd+D` to bookmark the current page
+6. **Annotate** — select text to highlight and add notes
+7. **Search** — `Cmd+F` to search within the current book, `Cmd+Shift+F` to search across all files
 
 ## Keyboard Shortcuts
 
@@ -68,7 +69,7 @@ Toggle reader mode from the toolbar icon or the View menu.
 | `Cmd+Shift+F`   | Search across all files         |
 | `Esc`           | Close search / go back          |
 
-Arrow key direction can be inverted in Settings.
+Previous/next page keys are rebindable in Settings (default: `←` / `→`).
 
 ## Settings
 
@@ -79,7 +80,8 @@ Arrow key direction can be inverted in Settings.
 - **Vim mode** — enable vi key bindings in the editor
 - **Format on save** — auto-format Markdown
 - **Explorer position** — sidebar on the left or right (reader mode)
-- **Navigation direction** — standard or inverted arrow keys (reader mode)
+- **Page navigation keys** — rebind the previous/next page keys (reader mode)
+- **Show hidden (dot) folders** — include dotfiles/dot-directories in the file tree (reader mode)
 - **Sidebar width** — adjustable (180–600px)
 
 ## Build from Source
