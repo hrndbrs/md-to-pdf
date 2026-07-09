@@ -12,10 +12,16 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="/src/assets/styles/print.css" />
+    <link rel="stylesheet" href="/src/assets/css/main.css" />
   </head>
 
   <body>
-    <div id="app"></div>
+    <div id="app">
+      <div id="app-splash" aria-hidden="true">
+        <img src="/logo.png" alt="" />
+        <div class="splash-spinner"></div>
+      </div>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

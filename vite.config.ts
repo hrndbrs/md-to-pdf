@@ -21,6 +21,26 @@ export default defineConfig(() => ({
   worker: {
     format: "es" as const,
   },
+  build: {
+    chunkSizeWarningLimit: 600,
+    rolldownOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes("node_modules")) {
+            if (/[\\/](vue|pinia)[\\/]/.test(id)) return "vendor";
+            if (
+              /[\\/]@codemirror[\\/](state|view|commands|lang-markdown|language-data|theme-one-dark)[\\/]/.test(
+                id,
+              )
+            ) {
+              return "codemirror";
+            }
+          }
+        },
+      },
+    },
+  },
+
   // 2. tauri expects a fixed port, fail if that port is not available
   server: {
     port: 1420,

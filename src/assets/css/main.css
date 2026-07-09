@@ -131,9 +131,10 @@
   }
 
   body {
+    @apply bg-background overflow-hidden;
+
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    overflow: hidden;
   }
 }
 
@@ -160,4 +161,16 @@
 
 button {
   @apply cursor-pointer disabled:cursor-not-allowed;
+}
+
+#app-splash {
+  @apply bg-background fixed inset-0 flex flex-col items-center justify-center gap-4;
+}
+
+#app-splash img {
+  @apply size-16;
+}
+
+#app-splash .splash-spinner {
+  @apply size-7 rounded-full border-3 border-outline-variant border-t-primary animate-spin;
 }

@@ -11,7 +11,6 @@ import { defaultKeymap, historyKeymap, history } from "@codemirror/commands";
 import { markdown } from "@codemirror/lang-markdown";
 import { languages } from "@codemirror/language-data";
 import { oneDark } from "@codemirror/theme-one-dark";
-import { vim, Vim, getCM } from "@replit/codemirror-vim";
 import { useDocumentStore } from "@/stores/document";
 import { useSettingsStore } from "@/stores/settings";
 import { useAppErrors } from "@/composables/useAppErrors";
@@ -33,6 +32,15 @@ const vimCompartment = new Compartment();
 const themeCompartment = new Compartment();
 const fontSizeCompartment = new Compartment();
 
+type VimModule = typeof import("@replit/codemirror-vim");
+let vimModulePromise: Promise<VimModule> | null = null;
+function loadVim(): Promise<VimModule> {
+  if (!vimModulePromise) {
+    vimModulePromise = import("@replit/codemirror-vim");
+  }
+  return vimModulePromise;
+}
+
 function fontSizeTheme(size: number) {
   return EditorView.theme({
     ".cm-content": { fontSize: `${size}px` },
@@ -40,13 +48,13 @@ function fontSizeTheme(size: number) {
   });
 }
 
-function registerVimCommands() {
+function registerVimCommands(Vim: VimModule["Vim"]) {
   Vim.defineEx("write", "w", () => {
     emit("save");
   });
 }
 
-function attachVimModeListener() {
+function attachVimModeListener(getCM: VimModule["getCM"]) {
   if (!view || vimListenerAttached) return;
   const cm = getCM(view);
   if (!cm) return;
@@ -54,6 +62,23 @@ function attachVimModeListener() {
     emit("vim-mode-change", mode.toUpperCase());
   });
   vimListenerAttached = true;
+}
+
+async function enableVim() {
+  try {
+    const { vim, Vim, getCM } = await loadVim();
+    if (!view) return;
+    view.dispatch({ effects: vimCompartment.reconfigure([vim()]) });
+    registerVimCommands(Vim);
+    attachVimModeListener(getCM);
+    emit("vim-mode-change", "NORMAL");
+  } catch {
+    settingsStore.setVimMode(false);
+    addError(
+      "Vim mode failed to initialize — falling back to normal mode.",
+      "warning",
+    );
+  }
 }
 
 onMounted(() => {
@@ -73,7 +98,7 @@ onMounted(() => {
       }),
       fontSizeCompartment.of(fontSizeTheme(settingsStore.editorFontSize)),
       themeCompartment.of(settingsStore.theme === "dark" ? oneDark : []),
-      vimCompartment.of(settingsStore.vimMode ? [vim()] : []),
+      vimCompartment.of([]),
       EditorView.updateListener.of((update: ViewUpdate) => {
         if (update.docChanged) {
           const value = update.state.doc.toString();
@@ -93,9 +118,7 @@ onMounted(() => {
   view = new EditorView({ state, parent: containerRef.value });
 
   if (settingsStore.vimMode) {
-    registerVimCommands();
-    attachVimModeListener();
-    emit("vim-mode-change", "NORMAL");
+    enableVim();
   }
 });
 
@@ -140,23 +163,11 @@ watch(
 watch(
   () => settingsStore.vimMode,
   (enabled) => {
-    try {
-      view?.dispatch({
-        effects: vimCompartment.reconfigure(enabled ? [vim()] : []),
-      });
-      if (enabled) {
-        registerVimCommands();
-        attachVimModeListener();
-        emit("vim-mode-change", "NORMAL");
-      } else {
-        emit("vim-mode-change", "");
-      }
-    } catch {
-      settingsStore.setVimMode(false);
-      addError(
-        "Vim mode failed to initialize — falling back to normal mode.",
-        "warning",
-      );
+    if (enabled) {
+      enableVim();
+    } else {
+      view?.dispatch({ effects: vimCompartment.reconfigure([]) });
+      emit("vim-mode-change", "");
     }
   },
 );

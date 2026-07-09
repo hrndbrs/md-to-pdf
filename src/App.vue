@@ -1,14 +1,12 @@
 <script setup lang="ts">
-import { onMounted, ref, watch } from "vue";
+import { defineAsyncComponent, h, onMounted, ref, watch } from "vue";
 import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
 import AppToolbar from "@/components/toolbar/AppToolbar.vue";
 import StatusBar from "@/components/common/StatusBar.vue";
 import ErrorBanner from "@/components/common/ErrorBanner.vue";
 import EditorPane from "@/components/editor/EditorPane.vue";
 import PreviewPane from "@/components/preview/PreviewPane.vue";
-import ExportDialog from "@/components/dialogs/ExportDialog.vue";
-import SettingsDialog from "@/components/dialogs/SettingsDialog.vue";
-import ReaderPane from "@/components/reader/ReaderPane.vue";
+import LoadingSpinner from "@/components/common/LoadingSpinner.vue";
 import { useSettingsStore } from "@/stores/settings";
 import { usePreviewStore } from "@/stores/preview";
 import { useReaderStore } from "@/stores/reader";
@@ -17,6 +15,22 @@ import { useTheme } from "@/composables/useTheme";
 import { useKeyboard } from "@/composables/useKeyboard";
 import { useAppErrors } from "@/composables/useAppErrors";
 import { useReader } from "@/composables/useReader";
+
+const ExportDialog = defineAsyncComponent({
+  loader: () => import("@/components/dialogs/ExportDialog.vue"),
+  loadingComponent: () => h(LoadingSpinner, { overlay: true }),
+  delay: 150,
+});
+const SettingsDialog = defineAsyncComponent({
+  loader: () => import("@/components/dialogs/SettingsDialog.vue"),
+  loadingComponent: () => h(LoadingSpinner, { overlay: true }),
+  delay: 150,
+});
+const ReaderPane = defineAsyncComponent({
+  loader: () => import("@/components/reader/ReaderPane.vue"),
+  loadingComponent: LoadingSpinner,
+  delay: 150,
+});
 
 const settingsStore = useSettingsStore();
 const previewStore = usePreviewStore();
