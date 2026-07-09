@@ -61,11 +61,11 @@ const canExport = computed(() => outputPath.value.length > 0);
     @click.self="emit('cancel')"
   >
     <div
-      class="bg-surface-container-highest border border-outline-variant rounded-lg w-full max-w-130 flex flex-col overflow-hidden shadow-2xl"
+      class="bg-surface-container-highest border border-outline-variant rounded-lg w-full max-w-130 max-h-full flex flex-col overflow-hidden shadow-2xl"
     >
       <!-- Header -->
       <div
-        class="px-pane-padding py-3 flex items-center justify-between border-b border-outline-variant"
+        class="px-pane-padding py-3 flex items-center justify-between border-b border-outline-variant shrink-0"
       >
         <div class="flex items-center gap-2">
           <span class="material-symbols-outlined text-primary"
@@ -85,7 +85,7 @@ const canExport = computed(() => outputPath.value.length > 0);
       </div>
 
       <!-- Body -->
-      <div class="p-pane-padding space-y-4">
+      <div class="p-pane-padding space-y-4 overflow-y-auto min-h-0">
         <!-- Unsaved changes warning -->
         <div
           v-if="docStore.isDirty"
@@ -194,7 +194,7 @@ const canExport = computed(() => outputPath.value.length > 0);
 
       <!-- Footer -->
       <div
-        class="px-pane-padding py-4 bg-surface-container-high border-t border-outline-variant flex justify-end gap-3"
+        class="px-pane-padding py-4 bg-surface-container-high border-t border-outline-variant flex justify-end gap-3 shrink-0"
       >
         <button
           class="px-4 py-2 text-on-surface-variant hover:text-on-surface text-ui-header font-ui-header transition-colors"
