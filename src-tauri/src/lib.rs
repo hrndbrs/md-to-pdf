@@ -60,6 +60,18 @@ fn reveal_in_finder(path: String) {
 }
 
 #[tauri::command]
+fn open_path(path: String) {
+    #[cfg(target_os = "macos")]
+    let _ = std::process::Command::new("open").arg(&path).spawn();
+
+    #[cfg(target_os = "windows")]
+    let _ = std::process::Command::new("explorer").arg(&path).spawn();
+
+    #[cfg(target_os = "linux")]
+    let _ = std::process::Command::new("xdg-open").arg(&path).spawn();
+}
+
+#[tauri::command]
 async fn export_pdf_native(
     app: AppHandle,
     html: String,
@@ -586,7 +598,11 @@ pub fn run() {
         .plugin(tauri_plugin_fs::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_store::Builder::new().build())
-        .invoke_handler(tauri::generate_handler![reveal_in_finder, export_pdf_native])
+        .invoke_handler(tauri::generate_handler![
+            reveal_in_finder,
+            open_path,
+            export_pdf_native
+        ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application")
 }

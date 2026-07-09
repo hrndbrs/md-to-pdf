@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { invoke } from "@tauri-apps/api/core";
 import { useDocumentStore } from "@/stores/document";
 import { useSettingsStore } from "@/stores/settings";
 import { useReaderStore } from "@/stores/reader";
@@ -21,6 +22,11 @@ const readerStore = useReaderStore();
 function toggleTheme() {
   settingsStore.setTheme(settingsStore.theme === "light" ? "dark" : "light");
   settingsStore.persist();
+}
+
+function openRootInFileManager() {
+  if (!readerStore.rootDir) return;
+  invoke("open_path", { path: readerStore.rootDir }).catch(() => {});
 }
 </script>
 
@@ -66,6 +72,14 @@ function toggleTheme() {
           @click="emit('open-folder')"
         >
           <span class="material-symbols-outlined">folder_open</span>
+        </button>
+        <button
+          v-if="readerStore.rootDir"
+          class="toolbar-icon-btn"
+          title="Show in file manager"
+          @click="openRootInFileManager"
+        >
+          <span class="material-symbols-outlined">open_in_new</span>
         </button>
       </div>
     </div>
