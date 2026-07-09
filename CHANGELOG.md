@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.3.1](https://github.com/hrndbrs/md-to-pdf/compare/v0.3.0...v0.3.1) (2026-07-09)
+
+### Bug Fixes
+
+* **dialogs:** scroll export dialog body instead of overflowing viewport ([87c12ed](https://github.com/hrndbrs/md-to-pdf/commit/87c12eded0205a72f771204d5251460e0876a55f))
+* **fs:** tolerate unreadable subdirectories during recursive scan ([705cc6b](https://github.com/hrndbrs/md-to-pdf/commit/705cc6b808ab69c24c55dec318fa8eaa1634b3d4))
+* **reader:** add Open Folder button to reader-mode toolbar ([a8afa23](https://github.com/hrndbrs/md-to-pdf/commit/a8afa231e45e97114b5446442fd7f48a187824e1))
+* **reader:** add setting to show hidden dot folders ([16eb60b](https://github.com/hrndbrs/md-to-pdf/commit/16eb60bef6ce1471bdb51bec9aae202a03117b67))
+* **reader:** make page-navigation key bindings configurable ([aea21cf](https://github.com/hrndbrs/md-to-pdf/commit/aea21cfbe84915adb39fa9399d7eb42fd9827f31))
+* **toolbar:** add button to reveal opened folder in file manager ([08e09c3](https://github.com/hrndbrs/md-to-pdf/commit/08e09c38a247c15654ab48c852b7db9bba666b06))
+
+### Performance Improvements
+
+* lazy-load vim mode, formatter, and heavy panes to shrink initial bundle ([5fc2246](https://github.com/hrndbrs/md-to-pdf/commit/5fc22467e0293384ab98e6803a75461d295c18d9))
+* **markdown:** load highlight.js core with an explicit language set ([b4b57c2](https://github.com/hrndbrs/md-to-pdf/commit/b4b57c2de23c49b69902995ec8b76fd66e77ccd2))
+
 ## [0.3.0](https://github.com/hrndbrs/md-to-pdf/compare/v0.2.0...v0.3.0) (2026-07-07)
 
 ### Features
