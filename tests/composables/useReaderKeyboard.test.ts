@@ -32,7 +32,7 @@ describe("reader keyboard", () => {
     expect(handlers.onNext).not.toHaveBeenCalled();
   });
 
-  it("maps arrows per standard direction", () => {
+  it("maps arrows per default key bindings", () => {
     useReaderStore().setMode("reader");
     const handlers = makeHandlers();
     const handle = createReaderKeydownHandler(handlers);
@@ -42,13 +42,16 @@ describe("reader keyboard", () => {
     expect(handlers.onPrev).toHaveBeenCalledTimes(1);
   });
 
-  it("maps arrows per inverted direction", () => {
+  it("uses custom key bindings", () => {
     useReaderStore().setMode("reader");
-    useSettingsStore().setReaderNavDirection("inverted");
+    useSettingsStore().setReaderKeyBinding("prev", "w");
+    useSettingsStore().setReaderKeyBinding("next", "e");
     const handlers = makeHandlers();
     const handle = createReaderKeydownHandler(handlers);
-    handle(key("ArrowRight"));
+    handle(key("w"));
+    handle(key("e"));
     expect(handlers.onPrev).toHaveBeenCalledTimes(1);
+    expect(handlers.onNext).toHaveBeenCalledTimes(1);
   });
 
   it("handles PageUp/PageDown/Home/End/Escape", () => {

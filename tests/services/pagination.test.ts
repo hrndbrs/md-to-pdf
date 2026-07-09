@@ -6,7 +6,6 @@ import {
   clampPage,
   pageToFraction,
   fractionToPage,
-  mapArrowKey,
   pageForOffsetLeft,
   firstBlockOnPage,
   progressPercent,
@@ -63,18 +62,6 @@ describe("position preservation", () => {
   it("fraction is 0 for single-page documents", () => {
     expect(pageToFraction(0, 1)).toBe(0);
     expect(fractionToPage(0, 1, 2)).toBe(0);
-  });
-});
-
-describe("mapArrowKey", () => {
-  it("standard: left=prev right=next", () => {
-    expect(mapArrowKey("ArrowLeft", "standard")).toBe("prev");
-    expect(mapArrowKey("ArrowRight", "standard")).toBe("next");
-  });
-
-  it("inverted: left=next right=prev", () => {
-    expect(mapArrowKey("ArrowLeft", "inverted")).toBe("next");
-    expect(mapArrowKey("ArrowRight", "inverted")).toBe("prev");
   });
 });
 

@@ -172,7 +172,10 @@ describe("reader settings", () => {
   it("initializes reader settings with defaults", () => {
     const store = useSettingsStore();
     expect(store.explorerPosition).toBe("left");
-    expect(store.readerNavDirection).toBe("standard");
+    expect(store.readerKeyBindings).toEqual({
+      prev: "ArrowLeft",
+      next: "ArrowRight",
+    });
     expect(store.readerFontSize).toBe(16);
     expect(store.explorerWidth).toBe(260);
   });
@@ -180,13 +183,24 @@ describe("reader settings", () => {
   it("setters update reader settings", () => {
     const store = useSettingsStore();
     store.setExplorerPosition("right");
-    store.setReaderNavDirection("inverted");
+    store.setReaderKeyBinding("prev", "w");
     store.setReaderFontSize(20);
     store.setExplorerWidth(320);
     expect(store.explorerPosition).toBe("right");
-    expect(store.readerNavDirection).toBe("inverted");
+    expect(store.readerKeyBindings).toEqual({ prev: "w", next: "ArrowRight" });
     expect(store.readerFontSize).toBe(20);
     expect(store.explorerWidth).toBe(320);
+  });
+
+  it("setReaderKeyBinding swaps keys on conflict", () => {
+    const store = useSettingsStore();
+    store.setReaderKeyBinding("prev", "w");
+    store.setReaderKeyBinding("next", "e");
+    expect(store.readerKeyBindings).toEqual({ prev: "w", next: "e" });
+
+    // Rebinding prev to next's current key ("e") should swap them
+    store.setReaderKeyBinding("prev", "e");
+    expect(store.readerKeyBindings).toEqual({ prev: "e", next: "w" });
   });
 
   it("setReaderFontSize clamps to 12–28", () => {
@@ -209,7 +223,7 @@ describe("reader settings", () => {
     const mockStore = {
       get: vi.fn().mockImplementation(async (key: string) => {
         if (key === "explorerPosition") return "right";
-        if (key === "readerNavDirection") return "inverted";
+        if (key === "readerKeyBindings") return { prev: "w", next: "e" };
         if (key === "readerFontSize") return 18;
         if (key === "explorerWidth") return 400;
         return null;
@@ -223,7 +237,7 @@ describe("reader settings", () => {
     await store.loadFromPersisted();
 
     expect(store.explorerPosition).toBe("right");
-    expect(store.readerNavDirection).toBe("inverted");
+    expect(store.readerKeyBindings).toEqual({ prev: "w", next: "e" });
     expect(store.readerFontSize).toBe(18);
     expect(store.explorerWidth).toBe(400);
   });
@@ -241,10 +255,10 @@ describe("reader settings", () => {
     await store.persist();
 
     expect(mockStore.set).toHaveBeenCalledWith("explorerPosition", "right");
-    expect(mockStore.set).toHaveBeenCalledWith(
-      "readerNavDirection",
-      "standard",
-    );
+    expect(mockStore.set).toHaveBeenCalledWith("readerKeyBindings", {
+      prev: "ArrowLeft",
+      next: "ArrowRight",
+    });
     expect(mockStore.set).toHaveBeenCalledWith("readerFontSize", 16);
     expect(mockStore.set).toHaveBeenCalledWith("explorerWidth", 260);
   });

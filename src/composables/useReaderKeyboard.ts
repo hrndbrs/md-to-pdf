@@ -1,6 +1,5 @@
 import { onMounted, onBeforeUnmount } from "vue";
 
-import { mapArrowKey } from "@/services/pagination";
 import { useReaderStore } from "@/stores/reader";
 import { useSettingsStore } from "@/stores/settings";
 
@@ -34,11 +33,12 @@ export function createReaderKeydownHandler(
     } else if (mod && e.key === "d") {
       e.preventDefault();
       handlers.onToggleBookmark();
-    } else if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+    } else if (e.key === settingsStore.readerKeyBindings.prev) {
       e.preventDefault();
-      const action = mapArrowKey(e.key, settingsStore.readerNavDirection);
-      if (action === "prev") handlers.onPrev();
-      else handlers.onNext();
+      handlers.onPrev();
+    } else if (e.key === settingsStore.readerKeyBindings.next) {
+      e.preventDefault();
+      handlers.onNext();
     } else if (e.key === "PageUp") {
       e.preventDefault();
       handlers.onPrev();

@@ -10,7 +10,7 @@ import {
   type Theme,
   type PaperSize,
   type ExplorerPosition,
-  type ReaderNavDirection,
+  type ReaderKeyBindings,
 } from "@/types/settings";
 
 export const useSettingsStore = defineStore("settings", () => {
@@ -22,9 +22,9 @@ export const useSettingsStore = defineStore("settings", () => {
   const explorerPosition = ref<ExplorerPosition>(
     DEFAULT_SETTINGS.explorerPosition,
   );
-  const readerNavDirection = ref<ReaderNavDirection>(
-    DEFAULT_SETTINGS.readerNavDirection,
-  );
+  const readerKeyBindings = ref<ReaderKeyBindings>({
+    ...DEFAULT_SETTINGS.readerKeyBindings,
+  });
   const readerFontSize = ref(DEFAULT_SETTINGS.readerFontSize);
   const explorerWidth = ref(DEFAULT_SETTINGS.explorerWidth);
   const showDotDirs = ref(DEFAULT_SETTINGS.showDotDirs);
@@ -47,8 +47,17 @@ export const useSettingsStore = defineStore("settings", () => {
   function setExplorerPosition(value: ExplorerPosition) {
     explorerPosition.value = value;
   }
-  function setReaderNavDirection(value: ReaderNavDirection) {
-    readerNavDirection.value = value;
+  function setReaderKeyBinding(action: "prev" | "next", key: string) {
+    const other = action === "prev" ? "next" : "prev";
+    if (readerKeyBindings.value[other] === key) {
+      readerKeyBindings.value = {
+        ...readerKeyBindings.value,
+        [other]: readerKeyBindings.value[action],
+        [action]: key,
+      };
+    } else {
+      readerKeyBindings.value = { ...readerKeyBindings.value, [action]: key };
+    }
   }
   function setReaderFontSize(value: number) {
     readerFontSize.value = Math.min(
@@ -78,7 +87,7 @@ export const useSettingsStore = defineStore("settings", () => {
       const vm = await store.get<boolean>("vimMode");
       const fos = await store.get<boolean>("formatOnSave");
       const ep = await store.get<ExplorerPosition>("explorerPosition");
-      const rnd = await store.get<ReaderNavDirection>("readerNavDirection");
+      const rkb = await store.get<ReaderKeyBindings>("readerKeyBindings");
       const rfs = await store.get<number>("readerFontSize");
       const ew = await store.get<number>("explorerWidth");
       const sdd = await store.get<boolean>("showDotDirs");
@@ -88,7 +97,7 @@ export const useSettingsStore = defineStore("settings", () => {
       if (vm !== null && vm !== undefined) vimMode.value = vm;
       if (fos !== null && fos !== undefined) formatOnSave.value = fos;
       if (ep) explorerPosition.value = ep;
-      if (rnd) readerNavDirection.value = rnd;
+      if (rkb) readerKeyBindings.value = rkb;
       if (rfs) readerFontSize.value = rfs;
       if (ew) explorerWidth.value = ew;
       if (sdd !== null && sdd !== undefined) showDotDirs.value = sdd;
@@ -109,7 +118,7 @@ export const useSettingsStore = defineStore("settings", () => {
       await store.set("vimMode", vimMode.value);
       await store.set("formatOnSave", formatOnSave.value);
       await store.set("explorerPosition", explorerPosition.value);
-      await store.set("readerNavDirection", readerNavDirection.value);
+      await store.set("readerKeyBindings", readerKeyBindings.value);
       await store.set("readerFontSize", readerFontSize.value);
       await store.set("explorerWidth", explorerWidth.value);
       await store.set("showDotDirs", showDotDirs.value);
@@ -125,7 +134,7 @@ export const useSettingsStore = defineStore("settings", () => {
     vimMode,
     formatOnSave,
     explorerPosition,
-    readerNavDirection,
+    readerKeyBindings,
     readerFontSize,
     explorerWidth,
     showDotDirs,
@@ -135,7 +144,7 @@ export const useSettingsStore = defineStore("settings", () => {
     setVimMode,
     setFormatOnSave,
     setExplorerPosition,
-    setReaderNavDirection,
+    setReaderKeyBinding,
     setReaderFontSize,
     setExplorerWidth,
     setShowDotDirs,

@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { onMounted, onBeforeUnmount } from "vue";
 import { useSettingsStore } from "@/stores/settings";
-import type {
-  Theme,
-  PaperSize,
-  ExplorerPosition,
-  ReaderNavDirection,
-} from "@/types/settings";
+import KeyBindButton from "@/components/common/KeyBindButton.vue";
+import type { Theme, PaperSize, ExplorerPosition } from "@/types/settings";
+
+const READER_KEY_ACTIONS: { action: "prev" | "next"; label: string }[] = [
+  { action: "prev", label: "Previous" },
+  { action: "next", label: "Next" },
+];
 
 const emit = defineEmits<{ close: [] }>();
 const store = useSettingsStore();
@@ -49,8 +50,8 @@ function onExplorerPosition(p: ExplorerPosition) {
   store.persist();
 }
 
-function onReaderNavDirection(d: ReaderNavDirection) {
-  store.setReaderNavDirection(d);
+function onReaderKeyBind(action: "prev" | "next", key: string) {
+  store.setReaderKeyBinding(action, key);
   store.persist();
 }
 
@@ -76,11 +77,11 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeyDown));
     @click.self="emit('close')"
   >
     <div
-      class="w-full max-w-105 bg-surface-container-lowest border border-outline-variant rounded-lg flex flex-col overflow-hidden"
+      class="w-full max-w-105 max-h-full bg-surface-container-lowest border border-outline-variant rounded-lg flex flex-col overflow-hidden"
     >
       <!-- Header -->
       <div
-        class="h-toolbar-height flex items-center px-pane-padding border-b border-outline-variant bg-surface-container-low"
+        class="h-toolbar-height flex items-center px-pane-padding border-b border-outline-variant bg-surface-container-low shrink-0"
       >
         <h1 class="text-ui-header font-ui-header text-on-surface flex-1">
           Settings
@@ -88,7 +89,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeyDown));
       </div>
 
       <!-- Content -->
-      <div class="p-pane-padding space-y-6">
+      <div class="p-pane-padding space-y-6 overflow-y-auto min-h-0">
         <!-- Appearance -->
         <section class="space-y-2">
           <label
@@ -229,7 +230,9 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeyDown));
             <button
               class="relative w-10 h-6 rounded-full transition-colors focus:outline-none"
               :class="
-                store.showDotDirs ? 'bg-primary' : 'bg-surface-container-highest'
+                store.showDotDirs
+                  ? 'bg-primary'
+                  : 'bg-surface-container-highest'
               "
               :aria-pressed="store.showDotDirs"
               aria-label="Toggle showing hidden dot folders"
@@ -267,21 +270,23 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeyDown));
             <span class="text-ui-body font-ui-body text-on-surface block">
               Page navigation keys
             </span>
-            <div class="flex p-1 bg-surface-container-high rounded-lg gap-1">
-              <button
-                v-for="d in ['standard', 'inverted'] as ReaderNavDirection[]"
-                :key="d"
-                class="flex-1 py-1.5 rounded text-ui-body font-ui-body font-medium transition-all"
-                :class="
-                  store.readerNavDirection === d
-                    ? 'bg-primary-container text-on-primary-container shadow-sm'
-                    : 'text-on-surface-variant hover:bg-surface-container-highest'
-                "
-                @click="onReaderNavDirection(d)"
-              >
-                {{ d === "standard" ? "← Prev / Next →" : "← Next / Prev →" }}
-              </button>
-            </div>
+            <table class="w-full table-fixed border-separate border-spacing-2">
+              <tbody class="text-ui-body font-ui-body text-on-surface-variant">
+                <tr v-for="entry in READER_KEY_ACTIONS" :key="entry.action">
+                  <td>{{ entry.label }}</td>
+                  <td>
+                    <KeyBindButton
+                      class="w-full"
+                      :label="entry.label"
+                      :model-value="store.readerKeyBindings[entry.action]"
+                      @update:model-value="
+                        (k) => onReaderKeyBind(entry.action, k)
+                      "
+                    />
+                  </td>
+                </tr>
+              </tbody>
+            </table>
           </div>
 
           <div class="space-y-2">
@@ -306,7 +311,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeyDown));
 
       <!-- Footer -->
       <div
-        class="px-pane-padding py-3 bg-surface-container-low border-t border-outline-variant flex justify-end"
+        class="px-pane-padding py-3 bg-surface-container-low border-t border-outline-variant flex justify-end shrink-0"
       >
         <button
           class="px-5 py-2 text-ui-header font-ui-header text-on-surface-variant hover:text-on-surface hover:bg-surface-container-highest rounded-lg transition-colors"

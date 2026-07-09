@@ -1,5 +1,3 @@
-import type { ReaderNavDirection } from "@/types/settings";
-
 export const READER_PAGE_GAP = 48;
 export const READER_SPREAD_MIN_WIDTH = 900;
 
@@ -46,15 +44,6 @@ export function fractionToPage(
   visiblePages: number,
 ): number {
   return clampPage(Math.round(fraction * pageCount), pageCount, visiblePages);
-}
-
-export function mapArrowKey(
-  key: "ArrowLeft" | "ArrowRight",
-  direction: ReaderNavDirection,
-): "prev" | "next" {
-  const standard = key === "ArrowLeft" ? "prev" : "next";
-  if (direction === "standard") return standard;
-  return standard === "prev" ? "next" : "prev";
 }
 
 export function pageForOffsetLeft(offsetLeft: number, stride: number): number {

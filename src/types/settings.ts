@@ -1,7 +1,11 @@
 export type Theme = "light" | "dark";
 export type PaperSize = "A4" | "Letter";
 export type ExplorerPosition = "left" | "right";
-export type ReaderNavDirection = "standard" | "inverted";
+
+export interface ReaderKeyBindings {
+  prev: string;
+  next: string;
+}
 
 export interface AppSettings {
   theme: Theme;
@@ -10,7 +14,7 @@ export interface AppSettings {
   vimMode: boolean;
   formatOnSave: boolean;
   explorerPosition: ExplorerPosition;
-  readerNavDirection: ReaderNavDirection;
+  readerKeyBindings: ReaderKeyBindings;
   readerFontSize: number;
   explorerWidth: number;
   showDotDirs: boolean;
@@ -28,7 +32,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   vimMode: false,
   formatOnSave: false,
   explorerPosition: "left",
-  readerNavDirection: "standard",
+  readerKeyBindings: { prev: "ArrowLeft", next: "ArrowRight" },
   readerFontSize: 16,
   explorerWidth: 260,
   showDotDirs: false,
